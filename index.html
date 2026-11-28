@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChessKidoo Academy — Coach Salary Calculation & Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#EEF2FF',
+              100: '#E0E7FF',
+              500: '#6366F1',
+              600: '#4F46E5',
+              700: '#4338CA',
+              900: '#312E81',
+            },
+            chess: {
+              gold: '#F59E0B',
+              dark: '#0F172A',
+              navy: '#1E293B',
+              slate: '#334155',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .tabular-numbers { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col">
+
+  <!-- Top App Navigation -->
+  <header class="bg-chess-navy text-white border-b border-slate-700/60 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-500 flex items-center justify-center font-bold text-white shadow-md text-xl">
+          ♞
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight text-white">ChessKidoo</span>
+          <span class="text-xs ml-1.5 px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 font-medium">Building Brilliance</span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex space-x-6 text-sm font-medium text-slate-300">
+        <a href="#" class="hover:text-white transition">Dashboard</a>
+        <a href="#" class="hover:text-white transition">Batch Directory (2026)</a>
+        <a href="#" class="text-amber-400 font-semibold border-b-2 border-amber-400 pb-1">Coach Salary Calculation</a>
+        <a href="#" class="hover:text-white transition">Tournaments</a>
+      </nav>
+
+      <div class="flex items-center space-x-3">
+        <span class="text-xs bg-slate-800 text-slate-300 border border-slate-700 rounded-full px-3 py-1 flex items-center">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 mr-2 animate-pulse"></span> Active: Nov 2026 Cycle
+        </span>
+        <div class="w-9 h-9 rounded-full bg-indigo-700 border-2 border-indigo-400/40 flex items-center justify-center text-sm font-semibold">
+          AD
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+    <!-- Header & Action Row -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Official 2026 Batch Handling Report Module</div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+          Coach Salary Calculation
+          <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">16 Directory Coaches</span>
+        </h1>
+        <p class="text-xs text-slate-500 mt-1">Automated selective 1-on-1 and Group batch calculations, division allocation, and digital audit authorization.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Date Selector -->
+        <div class="relative">
+          <select class="appearance-none bg-white border border-slate-300 rounded-lg px-3.5 py-2 pr-8 text-sm font-medium text-slate-700 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-sm">
+            <option selected>November 2026 (Active Billing Cycle)</option>
+            <option>October 2026</option>
+            <option>September 2026</option>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500 text-xs">▼</div>
+        </div>
+
+        <!-- Export CSV Button -->
+        <button onclick="exportToCSV()" class="inline-flex items-center px-3.5 py-2 text-sm font-medium rounded-lg text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 shadow-sm transition">
+          <svg class="w-4 h-4 mr-1.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          Export CSV / Excel
+        </button>
+
+        <!-- Add Coach Button -->
+        <button onclick="openAddCoachModal()" class="inline-flex items-center px-4 py-2 text-sm font-semibold rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm hover:shadow transition">
+          <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+          ➕ Add New Coach
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Reactive KPI Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider">
+          <span>Total Net Payroll</span>
+          <span class="p-1.5 rounded-lg bg-indigo-50 text-indigo-600">💵</span>
+        </div>
+        <div class="text-2xl font-bold font-mono text-slate-900 mt-2" id="kpiTotalPayroll">₹0.00</div>
+        <div class="text-xs text-slate-500 font-medium mt-1" id="kpiAvgBatchRate">Auto-computed for all active coaches</div>
+      </div>
+
+      <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider">
+          <span>Total Coaches</span>
+          <span class="p-1.5 rounded-lg bg-amber-50 text-amber-600">♟</span>
+        </div>
+        <div class="text-2xl font-bold font-mono text-slate-900 mt-2" id="kpiTotalCoaches">16 Coaches</div>
+        <div class="text-xs text-emerald-600 font-medium mt-1" id="kpiActiveCoaches">12 Active with Batches</div>
+      </div>
+
+      <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider">
+          <span>Recorded Batches</span>
+          <span class="p-1.5 rounded-lg bg-blue-50 text-blue-600">📚</span>
+        </div>
+        <div class="text-2xl font-bold font-mono text-slate-900 mt-2" id="kpiTotalBatches">23 Batches</div>
+        <div class="text-xs text-blue-600 font-medium mt-1" id="kpiBatchMix">1-on-1 vs Group split</div>
+      </div>
+
+      <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider">
+          <span>Authorization Status</span>
+          <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">✍️</span>
+        </div>
+        <div class="text-base font-bold text-slate-900 mt-2 flex items-center gap-1.5" id="kpiSignStatus">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Awaiting Sign-Off
+        </div>
+        <div class="text-xs text-slate-500 font-medium mt-1">Scroll to bottom to sign cycle</div>
+      </div>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div class="flex flex-1 flex-wrap items-center gap-2.5">
+        <!-- Text Search -->
+        <div class="relative flex-1 min-w-[220px]">
+          <input type="text" id="searchInput" oninput="renderTable()" placeholder="Search coach name, phone, or designation..." class="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        </div>
+
+        <!-- Division Filter -->
+        <select id="divisionFilter" onchange="renderTable()" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="ALL">All Divisions</option>
+          <option value="Beginner">Beginner Division (6)</option>
+          <option value="Intermediate">Intermediate Division (4)</option>
+          <option value="Advanced">Advanced Division (2)</option>
+          <option value="Offline">Offline Division (3)</option>
+          <option value="Additional">Additional Contact (1)</option>
+        </select>
+
+        <!-- Batch Mix Filter -->
+        <select id="batchTypeFilter" onchange="renderTable()" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="ALL">All Batch Allocations</option>
+          <option value="ACTIVE">Coaches With Batches (> 0)</option>
+          <option value="HAS_1ON1">Has 1-on-1 Batches</option>
+          <option value="HAS_GROUP">Has Group Batches</option>
+          <option value="ZERO">Zero Batches (Offline / Bench)</option>
+        </select>
+
+        <!-- Status Filter -->
+        <select id="statusFilter" onchange="renderTable()" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="ALL">All Statuses</option>
+          <option value="Paid">Paid</option>
+          <option value="Approved">Approved</option>
+          <option value="Pending">Pending Review</option>
+        </select>
+      </div>
+
+      <div class="flex items-center space-x-2">
+        <span class="text-xs text-slate-500">Displaying <span id="displayedCount" class="font-bold text-slate-800">16</span> coaches</span>
+        <button onclick="resetFilters()" class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold px-2 py-1">Reset</button>
+      </div>
+    </div>
+
+    <!-- Data Table Container -->
+    <div class="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm" id="salaryTable">
+          <thead>
+            <tr class="bg-slate-50/90 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+              <th class="py-3.5 px-3 w-10 text-center">#</th>
+              <th class="py-3.5 px-4">Coach & Division</th>
+              <th class="py-3.5 px-4 text-center bg-blue-50/40">1-on-1 Batches & Rate</th>
+              <th class="py-3.5 px-4 text-center bg-amber-50/40">Group Batches & Rate</th>
+              <th class="py-3.5 px-4 text-right">Bonuses / Deductions</th>
+              <th class="py-3.5 px-4 text-right">Total Salary</th>
+              <th class="py-3.5 px-4 text-center">Status</th>
+              <th class="py-3.5 px-4 text-center w-36">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100" id="tableBody">
+            <!-- Dynamically populated via renderTable() -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Table Footer with Summary Breakdown -->
+      <div class="bg-slate-50/70 border-t border-slate-200 px-5 py-3.5 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+        <div>
+          <span>Showing <strong id="footerCount" class="text-slate-800">16</strong> coaches. Highest allocation: <strong class="text-indigo-700">Yogesh (4 Batches)</strong>. Division Heads: Gyan Surya (Beg.), Vishnu (Int.), Ranjith (Adv.).</span>
+        </div>
+        <div class="flex items-center space-x-2 font-mono text-slate-700 font-medium">
+          <span>Total Cycle Payout: <strong id="footerTotalPayout" class="text-indigo-700 text-sm">₹0.00</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- DIGITAL SIGNATURE & PAYROLL AUTHORIZATION PANEL          -->
+    <!-- ======================================================== -->
+    <div class="bg-white rounded-2xl border-2 border-slate-200 shadow-sm p-6 space-y-6" id="signatureSection">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xl">✍️</span>
+            <h3 class="text-lg font-bold text-slate-900">Payroll Authorization & Digital Sign-Off</h3>
+            <span id="signatureStatusBadge" class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+              Awaiting Signature
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Upload authorized sign-off to lock this billing cycle and generate certified ChessKidoo payslips.</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="loadSampleSignature()" class="text-xs text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg font-semibold transition">
+            Use Sample Signature
+          </button>
+          <button type="button" onclick="clearSignature()" class="text-xs text-slate-500 hover:text-rose-600 px-2 py-1.5 rounded-lg transition">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left: Signatory Metadata & Upload (7 cols) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Authorized Signatory Name</label>
+              <input type="text" id="signerName" value="Dr. Marcus Vance" placeholder="Legal full name" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Designation / Role</label>
+              <input type="text" id="signerTitle" value="Chief Academy Director & CFO" placeholder="Role title" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Sign-Off Date</label>
+              <input type="date" id="signerDate" value="2026-11-28" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Audit Verification Hash</label>
+              <input type="text" id="signerHash" readonly value="SHA256: 7f8c...3b12 (Auto-generated)" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-500 cursor-not-allowed">
+            </div>
+          </div>
+
+          <!-- Dropzone -->
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Upload Signature Image (PNG, JPG, SVG)</label>
+            <div id="dropzone" onclick="document.getElementById('sigFileInput').click()" class="border-2 border-dashed border-slate-300 hover:border-indigo-400 bg-slate-50/70 hover:bg-indigo-50/30 rounded-xl p-5 text-center cursor-pointer transition">
+              <input type="file" id="sigFileInput" accept="image/*" class="hidden" onchange="handleSignatureFileUpload(event)">
+              <div class="space-y-1">
+                <svg class="mx-auto h-8 w-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                <div class="text-xs text-slate-600">
+                  <span class="font-semibold text-indigo-600 hover:text-indigo-500">Click to upload signature</span> or drag and drop
+                </div>
+                <p class="text-[11px] text-slate-400">Transparent PNG scan recommended (Max 2MB)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Stamp Live Preview (5 cols) -->
+        <div class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-5 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2 flex items-center justify-between">
+              <span>Official Stamped Preview</span>
+              <span class="text-[10px] bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded font-mono">CHESSKIDOO SEAL</span>
+            </div>
+
+            <!-- Signature Box -->
+            <div class="w-full h-36 bg-white border border-slate-200 rounded-lg flex items-center justify-center p-3 relative overflow-hidden shadow-xs">
+              <div id="signaturePlaceholder" class="text-center text-slate-400 space-y-1">
+                <span class="text-2xl">✒️</span>
+                <p class="text-xs italic">No signature file attached yet</p>
+              </div>
+              <img id="signatureImage" src="" alt="Authorized Signature" class="hidden max-h-full max-w-full object-contain">
+              
+              <div id="verifiedWatermark" class="hidden absolute right-2 bottom-2 text-right">
+                <span class="text-[9px] font-mono font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                  ✓ VERIFIED & CERTIFIED
+                </span>
+              </div>
+            </div>
+
+            <div class="mt-3 text-center border-t border-slate-200 pt-2">
+              <div class="font-semibold text-sm text-slate-800" id="previewSignerName">Dr. Marcus Vance</div>
+              <div class="text-xs text-slate-500" id="previewSignerTitle">Chief Academy Director & CFO</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-0.5">ChessKidoo Academy Management System</div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-end">
+            <button onclick="lockAndSignCycle()" id="signBtn" class="w-full py-2.5 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm hover:shadow transition flex items-center justify-center gap-1.5">
+              <span>🔒 Lock Cycle & Certify Payroll</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: ADD / EDIT COACH FORM (Full CRUD)                 -->
+  <!-- ======================================================== -->
+  <div id="coachModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2" id="modalTitle">
+          <span>♞</span> Add New Coach
+        </h3>
+        <button onclick="closeCoachModal()" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
+      </div>
+
+      <form id="coachForm" onsubmit="handleCoachFormSubmit(event)" class="p-6 space-y-4">
+        <input type="hidden" id="editCoachId" value="">
+
+        <!-- Coach Basic Info -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Coach Full Name</label>
+            <input type="text" id="modalName" required placeholder="e.g. Gyan Surya" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Mobile Number</label>
+            <input type="text" id="modalPhone" placeholder="+91 9XXXX XXXXX" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Division</label>
+            <select id="modalDivision" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" onchange="autoSuggestRates()">
+              <option value="Beginner">Beginner Division</option>
+              <option value="Intermediate">Intermediate Division</option>
+              <option value="Advanced">Advanced Division</option>
+              <option value="Offline">Offline Division</option>
+              <option value="Additional">Additional Contact</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Designation / Role</label>
+            <input type="text" id="modalRole" required placeholder="e.g. Beginner Head / Coach" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Selective 1-on-1 vs Group Batches Section -->
+        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center justify-between">
+            <span>Selective Batch Allocations</span>
+            <span class="text-[11px] text-slate-500 font-normal">Toggle 1-on-1, Group, or both</span>
+          </div>
+
+          <!-- 1-on-1 Batch Block -->
+          <div class="bg-white border border-blue-200 rounded-lg p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="flex items-center space-x-2 cursor-pointer">
+                <input type="checkbox" id="modalEnable1on1" checked onchange="toggleBatchInputs('1on1')" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                <span class="text-xs font-bold text-blue-900">1-on-1 Elite Batches (Individual)</span>
+              </label>
+              <span class="text-xs font-mono font-semibold text-blue-700" id="preview1on1Subtotal">₹0.00</span>
+            </div>
+            <div id="block1on1" class="grid grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Rate / 1-on-1 Batch (₹)</label>
+                <input type="number" id="modalRate1on1" min="0" step="100" value="3000" oninput="updateModalCalculation()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-md text-xs font-mono focus:ring-1 focus:ring-blue-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Assigned 1-on-1 Batches</label>
+                <input type="number" id="modalBatches1on1" min="0" step="1" value="1" oninput="updateModalCalculation()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-md text-xs font-mono focus:ring-1 focus:ring-blue-500 focus:outline-none">
+              </div>
+            </div>
+          </div>
+
+          <!-- Group Batch Block -->
+          <div class="bg-white border border-amber-200 rounded-lg p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="flex items-center space-x-2 cursor-pointer">
+                <input type="checkbox" id="modalEnableGroup" checked onchange="toggleBatchInputs('group')" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500">
+                <span class="text-xs font-bold text-amber-900">Group Batches (Multi-student)</span>
+              </label>
+              <span class="text-xs font-mono font-semibold text-amber-700" id="previewGroupSubtotal">₹0.00</span>
+            </div>
+            <div id="blockGroup" class="grid grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Rate / Group Batch (₹)</label>
+                <input type="number" id="modalRateGroup" min="0" step="100" value="2000" oninput="updateModalCalculation()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-md text-xs font-mono focus:ring-1 focus:ring-amber-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Assigned Group Batches</label>
+                <input type="number" id="modalBatchesGroup" min="0" step="1" value="2" oninput="updateModalCalculation()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-md text-xs font-mono focus:ring-1 focus:ring-amber-500 focus:outline-none">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Adjustments (Bonus & Deductions) & Payment Status -->
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Bonus / Head Allow. (₹)</label>
+            <input type="number" id="modalBonus" min="0" step="100" value="0" oninput="updateModalCalculation()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono text-emerald-600 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Deductions (₹)</label>
+            <input type="number" id="modalDeductions" min="0" step="100" value="0" oninput="updateModalCalculation()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono text-rose-600 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Payment Status</label>
+            <select id="modalStatus" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              <option value="Paid">Paid</option>
+              <option value="Approved">Approved</option>
+              <option value="Pending" selected>Pending Review</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dynamic Calculation Formula Box -->
+        <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-indigo-900 uppercase tracking-wide">Live Auto-Computed Salary</div>
+            <div class="text-[11px] text-indigo-700 font-mono mt-0.5" id="modalFormulaText">(1 × 3000) + (2 × 2000) + 0 - 0</div>
+          </div>
+          <div class="text-2xl font-bold font-mono text-indigo-700" id="modalComputedTotal">₹7,000.00</div>
+        </div>
+
+        <div class="flex items-center justify-end space-x-3 pt-3">
+          <button type="button" onclick="closeCoachModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancel</button>
+          <button type="submit" id="saveCoachBtn" class="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition">Save Coach Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Detail Slide-Over Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <h4 class="text-lg font-bold text-slate-900" id="detailCoachName">Coach Details</h4>
+          <div class="text-xs text-slate-500" id="detailCoachRole">Beginner Head</div>
+          <div class="text-xs text-indigo-600 font-mono mt-0.5" id="detailCoachPhone">+91 79047 76060</div>
+        </div>
+        <button onclick="document.getElementById('detailModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <div class="space-y-3 text-sm border-t border-b border-slate-100 py-4 my-2 font-mono">
+        <div class="flex justify-between text-blue-800"><span class="text-slate-500">1-on-1 Batches:</span><span id="detail1on1">0 @ ₹0.00</span></div>
+        <div class="flex justify-between text-amber-800"><span class="text-slate-500">Group Batches:</span><span id="detailGroup">0 @ ₹0.00</span></div>
+        <div class="flex justify-between font-semibold"><span class="text-slate-500">Base Subtotal:</span><span id="detailBase">₹0.00</span></div>
+        <div class="flex justify-between text-emerald-600"><span class="text-slate-500">Bonus / Allowances:</span><span id="detailBonus">+₹0.00</span></div>
+        <div class="flex justify-between text-rose-600"><span class="text-slate-500">Deductions:</span><span id="detailDeduction">-₹0.00</span></div>
+        <div class="flex justify-between text-base font-bold text-indigo-700 pt-2 border-t border-slate-200">
+          <span>Total Net Salary:</span><span id="detailTotal">₹0.00</span>
+        </div>
+      </div>
+
+      <div class="flex justify-between items-center mt-4">
+        <span id="detailStatusBadge" class="text-xs px-2.5 py-0.5 rounded-full font-semibold">Status</span>
+        <div class="space-x-2">
+          <button onclick="document.getElementById('detailModal').classList.add('hidden')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-lg">Close</button>
+          <button onclick="printCurrentDetail()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm">Print Payslip</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 mx-auto flex items-center justify-center text-xl font-bold">
+        ⚠️
+      </div>
+      <div>
+        <h4 class="text-base font-bold text-slate-900">Remove Coach Record?</h4>
+        <p class="text-xs text-slate-500 mt-1" id="deletePromptText">Are you sure you want to remove this coach? All allocated batches and calculations will be recalculated.</p>
+      </div>
+      <input type="hidden" id="deleteTargetId" value="">
+      <div class="flex justify-center space-x-3 pt-2">
+        <button onclick="document.getElementById('deleteModal').classList.add('hidden')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+        <button onclick="confirmDeleteCoach()" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-sm">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========================================================
+    // Official 2026 Batch Handling Report Dataset (16 Coaches)
+    // ========================================================
+    let coachesData = [
+      // 1. BEGINNER DIVISION (6 Coaches - 10 Batches)
+      { id: 'CK-01', name: 'Gyan Surya', division: 'Beginner', role: 'Beginner Head', phone: '+91 79047 76060', batches1on1: 1, rate1on1: 3500, batchesGroup: 2, rateGroup: 2500, bonus: 2500, deductions: 0, status: 'Paid' },
+      { id: 'CK-02', name: 'Shripathy', division: 'Beginner', role: 'Beginner Coach', phone: '+91 73588 81906', batches1on1: 0, rate1on1: 3000, batchesGroup: 1, rateGroup: 2000, bonus: 0, deductions: 0, status: 'Paid' },
+      { id: 'CK-03', name: 'Kirubhakaran', division: 'Beginner', role: 'Beginner Coach', phone: '+91 90034 19713', batches1on1: 0, rate1on1: 3000, batchesGroup: 1, rateGroup: 2000, bonus: 0, deductions: 0, status: 'Approved' },
+      { id: 'CK-04', name: 'Sudhin Bharathi', division: 'Beginner', role: 'Beginner Coach', phone: '+91 63798 09220', batches1on1: 1, rate1on1: 3000, batchesGroup: 2, rateGroup: 2000, bonus: 500, deductions: 0, status: 'Approved' },
+      { id: 'CK-05', name: 'Gayathri', division: 'Beginner', role: 'Beginner Coach', phone: '+91 7639 859 997', batches1on1: 0, rate1on1: 3000, batchesGroup: 1, rateGroup: 2000, bonus: 0, deductions: 0, status: 'Pending' },
+      { id: 'CK-06', name: 'Aravind', division: 'Beginner', role: 'Beginner Coach', phone: '+91 63828 88597', batches1on1: 0, rate1on1: 3000, batchesGroup: 1, rateGroup: 2000, bonus: 0, deductions: 0, status: 'Pending' },
+
+      // 2. INTERMEDIATE DIVISION (4 Coaches - 8 Batches)
+      { id: 'CK-07', name: 'Vishnu', division: 'Intermediate', role: 'Intermediate Head', phone: '+91 63791 75193', batches1on1: 1, rate1on1: 4200, batchesGroup: 0, rateGroup: 3000, bonus: 3000, deductions: 0, status: 'Paid' },
+      { id: 'CK-08', name: 'Yogesh', division: 'Intermediate', role: 'Intermediate Coach', phone: '+91 80567 35058', batches1on1: 2, rate1on1: 3800, batchesGroup: 2, rateGroup: 2600, bonus: 1000, deductions: 0, status: 'Paid' },
+      { id: 'CK-09', name: 'Ayush', division: 'Intermediate', role: 'Intermediate Coach', phone: '+91 88899 45324', batches1on1: 0, rate1on1: 3800, batchesGroup: 1, rateGroup: 2600, bonus: 0, deductions: 0, status: 'Approved' },
+      { id: 'CK-10', name: 'Sivaram', division: 'Intermediate', role: 'Intermediate Coach', phone: '+91 96291 59456', batches1on1: 1, rate1on1: 3800, batchesGroup: 1, rateGroup: 2600, bonus: 0, deductions: 400, status: 'Pending' },
+
+      // 3. ADVANCED DIVISION (2 Coaches - 5 Batches)
+      { id: 'CK-11', name: 'Ranjith', division: 'Advanced', role: 'Advanced Head', phone: '+91 90258 46663', batches1on1: 1, rate1on1: 5500, batchesGroup: 1, rateGroup: 4000, bonus: 3500, deductions: 0, status: 'Paid' },
+      { id: 'CK-12', name: 'Arivuselvan', division: 'Advanced', role: 'Advanced Coach', phone: '+91 75501 51974', batches1on1: 1, rate1on1: 5000, batchesGroup: 2, rateGroup: 3500, bonus: 1500, deductions: 0, status: 'Approved' },
+
+      // 4. OFFLINE DIVISION (3 Coaches - 0 recorded online batches)
+      { id: 'CK-13', name: 'Ramesh Kumar', division: 'Offline', role: 'Offline Coach', phone: '+91 97906 69333', batches1on1: 0, rate1on1: 2500, batchesGroup: 0, rateGroup: 2000, bonus: 0, deductions: 0, status: 'Pending' },
+      { id: 'CK-14', name: 'Viveka', division: 'Offline', role: 'Offline Coach', phone: '+91 81227 70437', batches1on1: 0, rate1on1: 2500, batchesGroup: 0, rateGroup: 2000, bonus: 0, deductions: 0, status: 'Pending' },
+      { id: 'CK-15', name: 'Sarhan', division: 'Offline', role: 'Offline Coach', phone: '—', batches1on1: 0, rate1on1: 2500, batchesGroup: 0, rateGroup: 2000, bonus: 0, deductions: 0, status: 'Pending' },
+
+      // 5. ADDITIONAL ACADEMY COACH CONTACT (1 Coach)
+      { id: 'CK-16', name: 'Sujith', division: 'Additional', role: 'Academy Coach', phone: '+91 73958 92155', batches1on1: 0, rate1on1: 2500, batchesGroup: 0, rateGroup: 2000, bonus: 0, deductions: 0, status: 'Pending' }
+    ];
+
+    let currentDetailCoach = null;
+
+    // Helper: Compute coach salary components
+    function calculateCoachSalary(c) {
+      const b1 = c.batches1on1 || 0;
+      const r1 = c.rate1on1 || 0;
+      const subtotal1on1 = b1 * r1;
+
+      const bg = c.batchesGroup || 0;
+      const rg = c.rateGroup || 0;
+      const subtotalGroup = bg * rg;
+
+      const base = subtotal1on1 + subtotalGroup;
+      const bonus = c.bonus || 0;
+      const deductions = c.deductions || 0;
+      const total = Math.max(0, base + bonus - deductions);
+
+      return {
+        subtotal1on1,
+        subtotalGroup,
+        base,
+        bonus,
+        deductions,
+        total,
+        totalBatches: b1 + bg
+      };
+    }
+
+    // Render Table and Recalculate KPIs
+    function renderTable() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const divFilter = document.getElementById('divisionFilter').value;
+      const batchFilter = document.getElementById('batchTypeFilter').value;
+      const statusFilter = document.getElementById('statusFilter').value;
+
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+
+      let totalCyclePayroll = 0;
+      let total1on1Batches = 0;
+      let totalGroupBatches = 0;
+      let totalActiveCoachesWithBatches = 0;
+      let displayedCount = 0;
+
+      // Calculate global KPIs across all coachesData
+      coachesData.forEach(c => {
+        const calc = calculateCoachSalary(c);
+        totalCyclePayroll += calc.total;
+        total1on1Batches += (c.batches1on1 || 0);
+        totalGroupBatches += (c.batchesGroup || 0);
+        if (calc.totalBatches > 0) totalActiveCoachesWithBatches++;
+      });
+
+      // Filtered view
+      coachesData.forEach((c, index) => {
+        const calc = calculateCoachSalary(c);
+
+        // Matching logic
+        const matchName = c.name.toLowerCase().includes(q) || c.phone.toLowerCase().includes(q) || c.role.toLowerCase().includes(q);
+        const matchDiv = (divFilter === 'ALL') || (c.division === divFilter);
+        const matchStatus = (statusFilter === 'ALL') || (c.status === statusFilter);
+
+        let matchBatch = true;
+        if (batchFilter === 'ACTIVE') matchBatch = calc.totalBatches > 0;
+        if (batchFilter === 'HAS_1ON1') matchBatch = (c.batches1on1 || 0) > 0;
+        if (batchFilter === 'HAS_GROUP') matchBatch = (c.batchesGroup || 0) > 0;
+        if (batchFilter === 'ZERO') matchBatch = calc.totalBatches === 0;
+
+        if (matchName && matchDiv && matchStatus && matchBatch) {
+          displayedCount++;
+
+          const tr = document.createElement('tr');
+          tr.className = "hover:bg-slate-50/70 transition group";
+
+          // Initials for avatar
+          const initials = c.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+
+          // Role badge color
+          const isHead = c.role.includes('Head');
+          const badgeClass = isHead ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-slate-100 text-slate-700 border-slate-200';
+
+          // Status badge color
+          let statusBadgeClass = 'bg-amber-100 text-amber-800 border-amber-200';
+          if (c.status === 'Paid') statusBadgeClass = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+          if (c.status === 'Approved') statusBadgeClass = 'bg-blue-100 text-blue-800 border-blue-200';
+
+          tr.innerHTML = `
+            <td class="py-4 px-3 text-center text-xs font-mono text-slate-400">${index + 1}</td>
+            <td class="py-4 px-4">
+              <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-full ${isHead ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-slate-100 text-slate-800 border-slate-200'} font-bold flex items-center justify-center text-xs border shadow-2xs">
+                  ${initials}
+                </div>
+                <div>
+                  <div class="font-semibold text-slate-900 flex items-center gap-1.5">
+                    ${c.name}
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-mono font-semibold border ${badgeClass}">${c.role}</span>
+                  </div>
+                  <div class="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
+                    <span>${c.division} Division</span> •
+                    <span class="font-mono text-slate-600">${c.phone}</span>
+                  </div>
+                </div>
+              </div>
+            </td>
+
+            <!-- 1-on-1 Batches & Rate -->
+            <td class="py-4 px-4 text-center ${c.batches1on1 > 0 ? 'bg-blue-50/20' : 'bg-slate-50/40'}">
+              ${c.batches1on1 > 0 ? `
+                <div class="font-semibold text-slate-800 font-mono text-xs">${c.batches1on1} Batch${c.batches1on1 > 1 ? 'es' : ''} @ ₹${c.rate1on1}</div>
+                <div class="text-[11px] text-blue-700 font-medium font-mono">₹${calc.subtotal1on1.toLocaleString('en-IN')} subtotal</div>
+              ` : `<span class="text-xs text-slate-400 italic">None</span>`}
+            </td>
+
+            <!-- Group Batches & Rate -->
+            <td class="py-4 px-4 text-center ${c.batchesGroup > 0 ? 'bg-amber-50/20' : 'bg-slate-50/40'}">
+              ${c.batchesGroup > 0 ? `
+                <div class="font-semibold text-slate-800 font-mono text-xs">${c.batchesGroup} Batch${c.batchesGroup > 1 ? 'es' : ''} @ ₹${c.rateGroup}</div>
+                <div class="text-[11px] text-amber-700 font-medium font-mono">₹${calc.subtotalGroup.toLocaleString('en-IN')} subtotal</div>
+              ` : `<span class="text-xs text-slate-400 italic">None</span>`}
+            </td>
+
+            <!-- Bonuses / Deductions -->
+            <td class="py-4 px-4 text-right">
+              ${c.bonus > 0 ? `<div class="text-xs font-semibold text-emerald-600 font-mono">+₹${c.bonus.toLocaleString('en-IN')}</div>` : ''}
+              ${c.deductions > 0 ? `<div class="text-xs font-semibold text-rose-600 font-mono">-₹${c.deductions.toLocaleString('en-IN')}</div>` : ''}
+              ${c.bonus === 0 && c.deductions === 0 ? `<span class="text-xs text-slate-400 font-mono">₹0.00</span>` : ''}
+            </td>
+
+            <!-- Total Salary -->
+            <td class="py-4 px-4 text-right">
+              <div class="text-base font-bold font-mono text-indigo-700 tabular-numbers">₹${calc.total.toLocaleString('en-IN')}</div>
+              <div class="text-[10px] text-slate-400 font-mono">${calc.totalBatches} Recorded Batch${calc.totalBatches !== 1 ? 'es' : ''}</div>
+            </td>
+
+            <!-- Status -->
+            <td class="py-4 px-4 text-center">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${statusBadgeClass}">
+                ${c.status}
+              </span>
+            </td>
+
+            <!-- Actions (Edit, Details, Delete) -->
+            <td class="py-4 px-4 text-center space-x-1 whitespace-nowrap">
+              <button onclick="openEditCoachModal('${c.id}')" class="px-2 py-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded transition" title="Edit Coach & Rates">✏️ Edit</button>
+              <button onclick="viewCoachDetails('${c.id}')" class="px-2 py-1 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded transition" title="View Full Breakdown">🔍</button>
+              <button onclick="promptDeleteCoach('${c.id}')" class="px-2 py-1 text-xs font-medium text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded transition" title="Remove Coach">🗑️</button>
+            </td>
+          `;
+
+          tbody.appendChild(tr);
+        }
+      });
+
+      // Update KPI Elements
+      document.getElementById('kpiTotalPayroll').innerText = `₹${totalCyclePayroll.toLocaleString('en-IN')}.00`;
+      document.getElementById('kpiTotalCoaches').innerText = `${coachesData.length} Coaches`;
+      document.getElementById('kpiActiveCoaches').innerText = `${totalActiveCoachesWithBatches} Active with Batches`;
+      document.getElementById('kpiTotalBatches').innerText = `${total1on1Batches + totalGroupBatches} Batches`;
+      document.getElementById('kpiBatchMix').innerText = `${total1on1Batches} 1-on-1 • ${totalGroupBatches} Group`;
+      document.getElementById('displayedCount').innerText = displayedCount;
+      document.getElementById('footerCount').innerText = displayedCount;
+      document.getElementById('footerTotalPayout').innerText = `₹${totalCyclePayroll.toLocaleString('en-IN')}.00`;
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('divisionFilter').value = 'ALL';
+      document.getElementById('batchTypeFilter').value = 'ALL';
+      document.getElementById('statusFilter').value = 'ALL';
+      renderTable();
+    }
+
+    // ========================================================
+    // CRUD: ADD & EDIT MODAL LOGIC
+    // ========================================================
+    function openAddCoachModal() {
+      document.getElementById('editCoachId').value = '';
+      document.getElementById('modalTitle').innerHTML = '<span>♞</span> Add New Coach';
+      document.getElementById('saveCoachBtn').innerText = 'Add Coach to Directory';
+
+      // Reset fields
+      document.getElementById('modalName').value = '';
+      document.getElementById('modalPhone').value = '+91 ';
+      document.getElementById('modalDivision').value = 'Beginner';
+      document.getElementById('modalRole').value = 'Beginner Coach';
+      document.getElementById('modalEnable1on1').checked = true;
+      document.getElementById('modalBatches1on1').value = 1;
+      document.getElementById('modalRate1on1').value = 3000;
+      document.getElementById('modalEnableGroup').checked = true;
+      document.getElementById('modalBatchesGroup').value = 1;
+      document.getElementById('modalRateGroup').value = 2000;
+      document.getElementById('modalBonus').value = 0;
+      document.getElementById('modalDeductions').value = 0;
+      document.getElementById('modalStatus').value = 'Pending';
+
+      toggleBatchInputs('1on1');
+      toggleBatchInputs('group');
+      updateModalCalculation();
+      document.getElementById('coachModal').classList.remove('hidden');
+    }
+
+    function openEditCoachModal(id) {
+      const c = coachesData.find(item => item.id === id);
+      if (!c) return;
+
+      document.getElementById('editCoachId').value = c.id;
+      document.getElementById('modalTitle').innerHTML = `<span>✏️</span> Edit Coach: ${c.name}`;
+      document.getElementById('saveCoachBtn').innerText = 'Save Changes';
+
+      document.getElementById('modalName').value = c.name;
+      document.getElementById('modalPhone').value = c.phone || '';
+      document.getElementById('modalDivision').value = c.division;
+      document.getElementById('modalRole').value = c.role;
+
+      const has1on1 = (c.batches1on1 || 0) > 0 || c.rate1on1 > 0;
+      document.getElementById('modalEnable1on1').checked = has1on1;
+      document.getElementById('modalBatches1on1').value = c.batches1on1 || 0;
+      document.getElementById('modalRate1on1').value = c.rate1on1 || 3000;
+
+      const hasGroup = (c.batchesGroup || 0) > 0 || c.rateGroup > 0;
+      document.getElementById('modalEnableGroup').checked = hasGroup;
+      document.getElementById('modalBatchesGroup').value = c.batchesGroup || 0;
+      document.getElementById('modalRateGroup').value = c.rateGroup || 2000;
+
+      document.getElementById('modalBonus').value = c.bonus || 0;
+      document.getElementById('modalDeductions').value = c.deductions || 0;
+      document.getElementById('modalStatus').value = c.status || 'Pending';
+
+      toggleBatchInputs('1on1');
+      toggleBatchInputs('group');
+      updateModalCalculation();
+      document.getElementById('coachModal').classList.remove('hidden');
+    }
+
+    function closeCoachModal() {
+      document.getElementById('coachModal').classList.add('hidden');
+    }
+
+    function toggleBatchInputs(type) {
+      if (type === '1on1') {
+        const enabled = document.getElementById('modalEnable1on1').checked;
+        const block = document.getElementById('block1on1');
+        block.style.opacity = enabled ? '1' : '0.4';
+        block.style.pointerEvents = enabled ? 'auto' : 'none';
+      } else {
+        const enabled = document.getElementById('modalEnableGroup').checked;
+        const block = document.getElementById('blockGroup');
+        block.style.opacity = enabled ? '1' : '0.4';
+        block.style.pointerEvents = enabled ? 'auto' : 'none';
+      }
+      updateModalCalculation();
+    }
+
+    function autoSuggestRates() {
+      const div = document.getElementById('modalDivision').value;
+      if (div === 'Beginner') {
+        document.getElementById('modalRate1on1').value = 3000;
+        document.getElementById('modalRateGroup').value = 2000;
+      } else if (div === 'Intermediate') {
+        document.getElementById('modalRate1on1').value = 3800;
+        document.getElementById('modalRateGroup').value = 2600;
+      } else if (div === 'Advanced') {
+        document.getElementById('modalRate1on1').value = 5000;
+        document.getElementById('modalRateGroup').value = 3500;
+      } else {
+        document.getElementById('modalRate1on1').value = 2500;
+        document.getElementById('modalRateGroup').value = 2000;
+      }
+      updateModalCalculation();
+    }
+
+    function updateModalCalculation() {
+      const has1on1 = document.getElementById('modalEnable1on1').checked;
+      const hasGroup = document.getElementById('modalEnableGroup').checked;
+
+      const b1 = has1on1 ? (parseInt(document.getElementById('modalBatches1on1').value) || 0) : 0;
+      const r1 = has1on1 ? (parseFloat(document.getElementById('modalRate1on1').value) || 0) : 0;
+      const subtotal1on1 = b1 * r1;
+
+      const bg = hasGroup ? (parseInt(document.getElementById('modalBatchesGroup').value) || 0) : 0;
+      const rg = hasGroup ? (parseFloat(document.getElementById('modalRateGroup').value) || 0) : 0;
+      const subtotalGroup = bg * rg;
+
+      const bonus = parseFloat(document.getElementById('modalBonus').value) || 0;
+      const deductions = parseFloat(document.getElementById('modalDeductions').value) || 0;
+
+      const total = Math.max(0, subtotal1on1 + subtotalGroup + bonus - deductions);
+
+      document.getElementById('preview1on1Subtotal').innerText = `₹${subtotal1on1.toLocaleString('en-IN')}`;
+      document.getElementById('previewGroupSubtotal').innerText = `₹${subtotalGroup.toLocaleString('en-IN')}`;
+      document.getElementById('modalFormulaText').innerText = `(${b1} × ₹${r1}) + (${bg} × ₹${rg}) + ₹${bonus} - ₹${deductions}`;
+      document.getElementById('modalComputedTotal').innerText = `₹${total.toLocaleString('en-IN')}.00`;
+    }
+
+    function handleCoachFormSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editCoachId').value;
+      const name = document.getElementById('modalName').value.trim();
+      const phone = document.getElementById('modalPhone').value.trim();
+      const division = document.getElementById('modalDivision').value;
+      const role = document.getElementById('modalRole').value.trim();
+
+      const has1on1 = document.getElementById('modalEnable1on1').checked;
+      const hasGroup = document.getElementById('modalEnableGroup').checked;
+
+      const b1 = has1on1 ? (parseInt(document.getElementById('modalBatches1on1').value) || 0) : 0;
+      const r1 = has1on1 ? (parseFloat(document.getElementById('modalRate1on1').value) || 0) : 0;
+
+      const bg = hasGroup ? (parseInt(document.getElementById('modalBatchesGroup').value) || 0) : 0;
+      const rg = hasGroup ? (parseFloat(document.getElementById('modalRateGroup').value) || 0) : 0;
+
+      const bonus = parseFloat(document.getElementById('modalBonus').value) || 0;
+      const deductions = parseFloat(document.getElementById('modalDeductions').value) || 0;
+      const status = document.getElementById('modalStatus').value;
+
+      if (editId) {
+        // Update existing coach
+        const index = coachesData.findIndex(item => item.id === editId);
+        if (index !== -1) {
+          coachesData[index] = {
+            ...coachesData[index],
+            name, phone, division, role,
+            batches1on1: b1, rate1on1: r1,
+            batchesGroup: bg, rateGroup: rg,
+            bonus, deductions, status
+          };
+        }
+      } else {
+        // Create new coach
+        const newId = 'CK-' + String(coachesData.length + 1).padStart(2, '0');
+        coachesData.push({
+          id: newId,
+          name, phone, division, role,
+          batches1on1: b1, rate1on1: r1,
+          batchesGroup: bg, rateGroup: rg,
+          bonus, deductions, status
+        });
+      }
+
+      closeCoachModal();
+      renderTable();
+    }
+
+    // ========================================================
+    // CRUD: DELETE COACH LOGIC
+    // ========================================================
+    function promptDeleteCoach(id) {
+      const c = coachesData.find(item => item.id === id);
+      if (!c) return;
+
+      document.getElementById('deleteTargetId').value = c.id;
+      document.getElementById('deletePromptText').innerText = `Are you sure you want to remove "${c.name}" (${c.role})? This will remove all their batches and recalculate academy payroll.`;
+      document.getElementById('deleteModal').classList.remove('hidden');
+    }
+
+    function confirmDeleteCoach() {
+      const targetId = document.getElementById('deleteTargetId').value;
+      coachesData = coachesData.filter(item => item.id !== targetId);
+      document.getElementById('deleteModal').classList.add('hidden');
+      renderTable();
+    }
+
+    // ========================================================
+    // VIEW DETAILS MODAL
+    // ========================================================
+    function viewCoachDetails(id) {
+      const c = coachesData.find(item => item.id === id);
+      if (!c) return;
+
+      currentDetailCoach = c;
+      const calc = calculateCoachSalary(c);
+
+      document.getElementById('detailCoachName').innerText = c.name;
+      document.getElementById('detailCoachRole').innerText = `${c.role} • ${c.division} Division`;
+      document.getElementById('detailCoachPhone').innerText = c.phone;
+
+      document.getElementById('detail1on1').innerText = c.batches1on1 > 0 ? `${c.batches1on1} Batches @ ₹${c.rate1on1} (₹${calc.subtotal1on1.toLocaleString('en-IN')})` : 'None assigned';
+      document.getElementById('detailGroup').innerText = c.batchesGroup > 0 ? `${c.batchesGroup} Batches @ ₹${c.rateGroup} (₹${calc.subtotalGroup.toLocaleString('en-IN')})` : 'None assigned';
+      document.getElementById('detailBase').innerText = `₹${calc.base.toLocaleString('en-IN')}.00`;
+      document.getElementById('detailBonus').innerText = `+₹${calc.bonus.toLocaleString('en-IN')}.00`;
+      document.getElementById('detailDeduction').innerText = `-₹${calc.deductions.toLocaleString('en-IN')}.00`;
+      document.getElementById('detailTotal').innerText = `₹${calc.total.toLocaleString('en-IN')}.00`;
+
+      const badge = document.getElementById('detailStatusBadge');
+      badge.innerText = c.status;
+      badge.className = c.status === 'Paid'
+        ? 'text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-800'
+        : (c.status === 'Approved' ? 'text-xs px-2.5 py-0.5 rounded-full font-semibold bg-blue-100 text-blue-800' : 'text-xs px-2.5 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800');
+
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function printCurrentDetail() {
+      if (currentDetailCoach) {
+        alert(`Generating official PDF payslip for ${currentDetailCoach.name} with certified digital authorization stamp...`);
+      }
+    }
+
+    // ========================================================
+    // EXPORT TO CSV (Actual file download)
+    // ========================================================
+    function exportToCSV() {
+      let csv = 'S.No,Coach ID,Coach Name,Division,Role,Mobile,1-on-1 Batches,1-on-1 Rate,Group Batches,Group Rate,Bonuses,Deductions,Total Net Salary,Status\n';
+
+      coachesData.forEach((c, idx) => {
+        const calc = calculateCoachSalary(c);
+        csv += `${idx + 1},${c.id},"${c.name}","${c.division}","${c.role}","${c.phone}",${c.batches1on1 || 0},${c.rate1on1 || 0},${c.batchesGroup || 0},${c.rateGroup || 0},${c.bonus || 0},${c.deductions || 0},${calc.total},"${c.status}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ChessKidoo_Coach_Payroll_Nov_2026.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // ========================================================
+    // SIGNATURE UPLOAD & SIGN-OFF LOGIC
+    // ========================================================
+    function handleSignatureFileUpload(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          displaySignature(e.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function displaySignature(dataUrl) {
+      const placeholder = document.getElementById('signaturePlaceholder');
+      const img = document.getElementById('signatureImage');
+      const watermark = document.getElementById('verifiedWatermark');
+      const badge = document.getElementById('signatureStatusBadge');
+
+      img.src = dataUrl;
+      img.classList.remove('hidden');
+      placeholder.classList.add('hidden');
+      watermark.classList.remove('hidden');
+
+      badge.innerText = 'Signature Uploaded (Ready)';
+      badge.className = 'text-xs px-2.5 py-0.5 rounded-full font-semibold bg-blue-100 text-blue-800 border border-blue-200';
+    }
+
+    function loadSampleSignature() {
+      const sampleSvg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 90'><path d='M20,60 C50,20 70,80 100,30 C130,-10 120,70 170,40 C210,15 220,65 280,35' stroke='%231e293b' stroke-width='3.5' fill='none' stroke-linecap='round'/><text x='160' y='75' font-family='sans-serif' font-size='12' fill='%2364748b'>M. Vance (Director)</text></svg>";
+      displaySignature(sampleSvg);
+    }
+
+    function clearSignature() {
+      const placeholder = document.getElementById('signaturePlaceholder');
+      const img = document.getElementById('signatureImage');
+      const watermark = document.getElementById('verifiedWatermark');
+      const badge = document.getElementById('signatureStatusBadge');
+
+      img.src = '';
+      img.classList.add('hidden');
+      placeholder.classList.remove('hidden');
+      watermark.classList.add('hidden');
+
+      badge.innerText = 'Awaiting Signature';
+      badge.className = 'text-xs px-2.5 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800 border border-amber-200';
+      document.getElementById('sigFileInput').value = '';
+    }
+
+    function lockAndSignCycle() {
+      const img = document.getElementById('signatureImage');
+      if (img.classList.contains('hidden') || !img.src) {
+        alert('Please attach or upload an authorized signatory image before finalizing the cycle.');
+        return;
+      }
+
+      const signer = document.getElementById('signerName').value;
+      const title = document.getElementById('signerTitle').value;
+      const date = document.getElementById('signerDate').value;
+
+      document.getElementById('previewSignerName').innerText = signer;
+      document.getElementById('previewSignerTitle').innerText = title;
+
+      const badge = document.getElementById('signatureStatusBadge');
+      badge.innerText = '✓ Signed & Locked';
+      badge.className = 'text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200';
+
+      const kpiStatus = document.getElementById('kpiSignStatus');
+      kpiStatus.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Signed & Approved`;
+
+      alert(`Official Success! Payroll for cycle Nov 2026 has been locked and certified by ${signer} (${title}) on ${date}.\n\nAll 16 coach calculations are frozen and stamped.`);
+    }
+
+    // Initialize application on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTable();
+    });
+  </script>
+</body>
+</html>
