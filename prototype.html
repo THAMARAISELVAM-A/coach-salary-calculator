@@ -45,40 +45,56 @@
   <style>
     .tabular-numbers { font-variant-numeric: tabular-nums; }
     
-    /* Print Styles: isolates modal content on paper without background buttons */
+    /* Print Styles: isolates the open modal printable content on paper */
     @media print {
-      body * {
-        visibility: hidden;
+      header, main, footer { display: none !important; }
+      body { background: #ffffff !important; }
+
+      body * { visibility: hidden; }
+
+      #payslipModal:not(.hidden) #printablePayslip,
+      #payslipModal:not(.hidden) #printablePayslip *,
+      #fullReportModal:not(.hidden) #printableReport,
+      #fullReportModal:not(.hidden) #printableReport * {
+        visibility: visible !important;
       }
-      #printablePayslip, #printablePayslip * {
-        visibility: visible;
+
+      #payslipModal:not(.hidden),
+      #fullReportModal:not(.hidden) {
+        position: static !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        max-height: none !important;
       }
-      #printablePayslip {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        margin: 0;
-        padding: 20px;
+
+      #payslipModal:not(.hidden) > div,
+      #fullReportModal:not(.hidden) > div {
         box-shadow: none !important;
         border: none !important;
+        border-radius: 0 !important;
+        max-width: none !important;
+        width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
       }
-      #printableReport, #printableReport * {
-        visibility: visible;
-      }
-      #printableReport {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        margin: 0;
-        padding: 15px;
+
+      #printablePayslip, #printableReport {
+        position: static !important;
+        left: auto !important;
+        top: auto !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 20px !important;
         box-shadow: none !important;
         border: none !important;
+        overflow: visible !important;
+        max-height: none !important;
+        height: auto !important;
       }
-      .no-print {
-        display: none !important;
-      }
+
+      .no-print { display: none !important; }
     }
   </style>
 </head>
@@ -420,7 +436,7 @@
           </div>
           <div class="flex flex-wrap items-center justify-between text-xs text-slate-500 pt-2 px-1">
             <div>Reference No: <strong id="slipRefNo" class="text-slate-800 font-mono">TXN-CK-01-NOV26</strong></div>
-            <div>Credit Date: <strong class="text-slate-800">28 / 11 / 2026</strong></div>
+            <div>Credit Date: <strong class="text-slate-800" id="slipCreditDate">28 / 11 / 2026</strong></div>
             <div>Institution Reg. No: <strong class="text-slate-800 font-mono">TN-07-01127105</strong></div>
           </div>
         </div>
@@ -525,7 +541,7 @@
             </div>
             <div class="text-xs font-bold text-slate-900">Ranjith</div>
             <div class="text-[11px] font-semibold text-emerald-700">Secretary of Chesskidoo</div>
-            <div class="text-[10px] text-slate-400 font-mono">ChessKidoo Academy • Date: 28/11/2026</div>
+            <div class="text-[10px] text-slate-400 font-mono" id="signaturePayslipDate">ChessKidoo Academy • Date: 28/11/2026</div>
           </div>
         </div>
 
@@ -563,7 +579,7 @@
                 ChessKidoo Academy - Coach Salary Payroll Report
               </div>
               <div class="text-xs text-slate-600 mt-0.5">
-                Generated: <strong>28/11/2026</strong> | Cycle: <strong>November 2026</strong>
+                Generated: <strong id="reportGeneratedDate">28/11/2026</strong> | Cycle: <strong>November 2026</strong>
               </div>
               <div class="text-xs text-emerald-700 font-semibold mt-0.5">
                 Authorized Signatory: Ranjith (Secretary of Chesskidoo)
@@ -615,7 +631,7 @@
           <div class="text-right">
             <div class="font-bold text-slate-900">Ranjith</div>
             <div class="text-emerald-700 font-semibold text-[11px]">Secretary of Chesskidoo</div>
-            <div class="text-slate-400 font-mono text-[10px]">Cycle: November 2026 • Verified</div>
+            <div class="text-slate-400 font-mono text-[10px]" id="signatureReportDate">Cycle: November 2026 • Verified</div>
           </div>
         </div>
 
@@ -867,6 +883,37 @@
       return str.trim() + ' Rupees Only';
     }
 
+    // ========================================================
+    // INDIAN STANDARD TIME (IST = UTC+5:30) DATE HELPERS
+    // ========================================================
+    function getISTDateTime() {
+      const now = new Date();
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      return new Date(utcMs + 5 * 60 * 60 * 1000 + 30 * 60 * 1000);
+    }
+
+    function formatISTLong() {
+      const d = getISTDateTime();
+      const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      return `${days[d.getUTCDay()]}, ${String(d.getUTCDate()).padStart(2,'0')} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+    }
+
+    function formatISTShort() {
+      const d = getISTDateTime();
+      return `${String(d.getUTCDate()).padStart(2,'0')}/${String(d.getUTCMonth()+1).padStart(2,'0')}/${d.getUTCFullYear()}`;
+    }
+
+    function setSignatureDates() {
+      const long = formatISTLong();
+      const short = formatISTShort();
+      const el = (id) => document.getElementById(id);
+      if (el('slipCreditDate')) el('slipCreditDate').innerText = short;
+      if (el('signaturePayslipDate')) el('signaturePayslipDate').innerHTML = `ChessKidoo Academy • Date: ${long}`;
+      if (el('signatureReportDate')) el('signatureReportDate').innerHTML = `${long} • Verified`;
+      if (el('reportGeneratedDate')) el('reportGeneratedDate').innerText = short;
+    }
+
     // Render Master Table
     function renderTable() {
       const q = (document.getElementById('searchInput').value || '').toLowerCase();
@@ -1022,6 +1069,7 @@
     // PAYSLIP MODAL LOGIC (Matches Image 2 & 3)
     // =================================================================
     function openPayslipModal(id) {
+      setSignatureDates();
       const c = coachesData.find(item => item.id === id);
       if (!c) return;
 
@@ -1066,6 +1114,7 @@
     // FULL REPORT MODAL LOGIC (Matches Image 1)
     // =================================================================
     function openFullReportModal() {
+      setSignatureDates();
       const tbody = document.getElementById('fullReportTableBody');
       tbody.innerHTML = '';
 
@@ -1402,6 +1451,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       loadRanjithSignature();
       renderTable();
+      setSignatureDates();
     });
   </script>
 </body>
