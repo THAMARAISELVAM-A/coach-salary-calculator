@@ -127,6 +127,32 @@
         <span class="text-xs bg-slate-800/90 text-slate-300 border border-slate-700 rounded-full px-3 py-1 flex items-center">
           <span class="w-2 h-2 rounded-full bg-emerald-400 mr-2 animate-pulse"></span> <span id="cycleBadge">Cycle: November 2026</span>
         </span>
+        <div class="flex items-center gap-1">
+          <label class="text-xs text-slate-300 whitespace-nowrap">Salary Month</label>
+          <select id="payrollMonthSelect" class="text-xs bg-slate-800 border border-slate-600 rounded px-1.5 py-1 text-slate-200 focus:ring-1 focus:ring-emerald-500" onchange="syncPayrollMonthYear()">
+            <option value="0">January</option>
+            <option value="1">February</option>
+            <option value="2">March</option>
+            <option value="3">April</option>
+            <option value="4">May</option>
+            <option value="5">June</option>
+            <option value="6">July</option>
+            <option value="7">August</option>
+            <option value="8">September</option>
+            <option value="9">October</option>
+            <option value="10">November</option>
+            <option value="11">December</option>
+          </select>
+          <select id="payrollYearSelect" class="text-xs bg-slate-800 border border-slate-600 rounded px-1.5 py-1 text-slate-200 focus:ring-1 focus:ring-emerald-500" onchange="syncPayrollMonthYear()">
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+            <option value="2029">2029</option>
+            <option value="2030">2030</option>
+          </select>
+        </div>
         <label class="text-xs text-slate-300 whitespace-nowrap">Payroll Date</label>
         <input type="date" id="payrollDateInput" class="text-xs bg-slate-800 border border-slate-600 rounded px-2 py.5 text-slate-200 focus:ring-1 focus:ring-emerald-500" onchange="setPayrollDate(this.value)">
         <span id="istClock" class="text-xs font-mono text-emerald-400 bg-slate-800/60 border border-slate-600/50 px-2 py-0.5 rounded ml-2 whitespace-nowrap">--:--:--</span>
@@ -932,18 +958,20 @@
 
     // Payroll date state (IST) — auto-fetched to current date, user-selectable
     let payrollDate = getISTDateTime();
+    let payrollMonth = payrollDate.getUTCMonth();
+    let payrollYear = payrollDate.getUTCFullYear();
 
     const PAYROLL_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
-    function formatCycle(d) {
-      return `${PAYROLL_MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+    function formatCycle() {
+      return `${PAYROLL_MONTHS[payrollMonth]} ${payrollYear}`;
     }
 
     function renderPayrollUI() {
       const d = payrollDate;
       const long = formatISTLong(d);
       const short = formatISTShort(d);
-      const cycle = formatCycle(d);
+      const cycle = formatCycle();
       const el = (id) => document.getElementById(id);
       if (el('slipCreditDate')) el('slipCreditDate').innerText = short;
       if (el('signaturePayslipDate')) el('signaturePayslipDate').innerHTML = `ChessKidoo Academy • Date: ${long}`;
@@ -953,14 +981,33 @@
       if (el('payslipCycleText')) el('payslipCycleText').innerText = `Generated for Cycle: ${cycle}`;
       const di = el('payrollDateInput');
       if (di) di.value = `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
+      const ms = el('payrollMonthSelect');
+      const ys = el('payrollYearSelect');
+      if (ms) ms.value = payrollMonth;
+      if (ys) ys.value = payrollYear;
     }
 
     function setPayrollDate(dateStr) {
       if (!dateStr) return;
       const [y, m, day] = dateStr.split('-').map(Number);
       payrollDate = new Date(Date.UTC(y, m - 1, day));
+      payrollMonth = m - 1;
+      payrollYear = y;
       renderPayrollUI();
     }
+
+    function syncPayrollMonthYear() {
+      const ms = document.getElementById('payrollMonthSelect');
+      const ys = document.getElementById('payrollYearSelect');
+      if (!ms || !ys) return;
+      payrollMonth = parseInt(ms.value);
+      payrollYear = parseInt(ys.value);
+      const d = payrollDate;
+      payrollDate = new Date(Date.UTC(payrollYear, payrollMonth, d.getUTCDate()));
+      renderPayrollUI();
+    }
+
+
 
     // ========================================================
     // REAL-TIME IST CLOCK (header, beside date picker)
