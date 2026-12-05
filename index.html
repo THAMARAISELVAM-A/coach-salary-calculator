@@ -129,6 +129,7 @@
         </span>
         <label class="text-xs text-slate-300 whitespace-nowrap">Payroll Date</label>
         <input type="date" id="payrollDateInput" class="text-xs bg-slate-800 border border-slate-600 rounded px-2 py.5 text-slate-200 focus:ring-1 focus:ring-emerald-500" onchange="setPayrollDate(this.value)">
+        <span id="istClock" class="text-xs font-mono text-emerald-400 bg-slate-800/60 border border-slate-600/50 px-2 py-0.5 rounded ml-2 whitespace-nowrap">--:--:--</span>
         <div class="text-right hidden sm:block">
           <div class="text-xs font-semibold text-white">Ranjith</div>
           <div class="text-[10px] text-emerald-400 font-medium">Secretary of Chesskidoo</div>
@@ -644,135 +645,150 @@
   <!-- ================================================================= -->
   <!-- MODAL 3: ADD / EDIT COACH FORM (Full CRUD)                        -->
   <!-- ================================================================= -->
-  <div id="coachModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all">
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2" id="modalTitle">
-          <span>♞</span> Add New Coach
-        </h3>
-        <button onclick="closeCoachModal()" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
+  <div id="coachModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6">
+    <div id="coachModalContent" class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden sm:max-w-xl min-w-[280px]">
+      <div id="coachModalHandle" class="px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 cursor-move select-none" onmousedown="startDrag(event)">
+        <div class="flex items-center gap-2">
+          <span>♞</span>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900" id="modalTitle">Add New Coach</h3>
+        </div>
+        <div class="flex items-center gap-1">
+          <button onclick="moveModal('up')" class="text-slate-400 hover:text-slate-600 text-[10px] px-1.5 py-0.5 rounded hover:bg-slate-200 transition" title="Move up">&#9650;</button>
+          <button onclick="moveModal('down')" class="text-slate-400 hover:text-slate-600 text-[10px] px-1.5 py-0.5 rounded hover:bg-slate-200 transition" title="Move down">&#9660;</button>
+          <button onclick="closeCoachModal()" class="text-slate-400 hover:text-slate-600 text-lg">&#215;</button>
+        </div>
       </div>
 
-      <form id="coachForm" onsubmit="handleCoachFormSubmit(event)" class="p-6 space-y-4">
+      <form id="coachForm" onsubmit="return handleCoachFormSubmit(event)" class="p-3 sm:p-4 space-y-3 sm:space-y-4">
         <input type="hidden" id="editCoachId" value="">
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Coach Full Name</label>
-            <input type="text" id="modalName" required placeholder="e.g. Gyan Surya" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        <div class="collapsible-section border border-slate-200 rounded-xl bg-slate-50/40">
+          <div class="section-header flex items-center justify-between p-2 sm:p-3 cursor-pointer bg-slate-100/60 rounded-lg select-none" onclick="toggleSection('sec-info')" role="button" aria-pressed="true">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Coach Information</span>
+            <span id="chevron-sec-info" class="text-[10px] text-slate-400 transition-transform">&#9660;</span>
           </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Mobile Number</label>
-            <input type="text" id="modalPhone" placeholder="+91 9XXXX XXXXX" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Division</label>
-            <select id="modalDivision" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" onchange="autoSuggestRates()">
-              <option value="Beginner">Beginner Division</option>
-              <option value="Intermediate">Intermediate Division</option>
-              <option value="Advanced">Advanced Division</option>
-              <option value="Offline">Offline Division</option>
-              <option value="Additional">Additional Contact</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Designation / Role</label>
-            <input type="text" id="modalRole" required placeholder="e.g. Beginner Head / Coach" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-          </div>
-        </div>
-
-        <!-- Selective 1-on-1 vs Group Batches -->
-        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-3">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center justify-between">
-            <span>Selective Batch Allocations</span>
-            <span class="text-[11px] text-slate-500 font-normal">Toggle 1-on-1, Group, or both</span>
-          </div>
-
-          <!-- 1-on-1 Block -->
-          <div class="bg-white border border-blue-200 rounded-lg p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <label class="flex items-center space-x-2 cursor-pointer">
-                <input type="checkbox" id="modalEnable1on1" checked onchange="toggleBatchInputs('1on1')" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                <span class="text-xs font-bold text-blue-900">1-on-1 Elite Batches (Individual)</span>
-              </label>
-              <span class="text-xs font-mono font-semibold text-blue-700" id="preview1on1Subtotal">₹0.00</span>
-            </div>
-            <div id="block1on1" class="grid grid-cols-2 gap-3 pt-1">
+          <div id="content-sec-info" class="p-2 sm:p-3 space-y-3 sm:space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
               <div>
-                <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Rate / 1-on-1 Batch (₹)</label>
-                <input type="number" id="modalRate1on1" min="0" step="100" value="3500" oninput="updateModalCalculation()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-md text-xs font-mono focus:ring-1 focus:ring-blue-500 focus:outline-none">
+                <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1">Coach Full Name</label>
+                <input type="text" id="modalName" required placeholder="e.g. Gyan Surya" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Assigned 1-on-1 Batches</label>
-                <input type="number" id="modalBatches1on1" min="0" step="1" value="1" oninput="updateModalCalculation()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-md text-xs font-mono focus:ring-1 focus:ring-blue-500 focus:outline-none">
+                <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1">Mobile Number</label>
+                <input type="text" id="modalPhone" placeholder="+91 9XXXX XXXXX" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
               </div>
             </div>
-          </div>
-
-          <!-- Group Block -->
-          <div class="bg-white border border-amber-200 rounded-lg p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <label class="flex items-center space-x-2 cursor-pointer">
-                <input type="checkbox" id="modalEnableGroup" checked onchange="toggleBatchInputs('group')" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500">
-                <span class="text-xs font-bold text-amber-900">Group Batches (Multi-student)</span>
-              </label>
-              <span class="text-xs font-mono font-semibold text-amber-700" id="previewGroupSubtotal">₹0.00</span>
-            </div>
-            <div id="blockGroup" class="grid grid-cols-2 gap-3 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
               <div>
-                <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Rate / Group Batch (₹)</label>
-                <input type="number" id="modalRateGroup" min="0" step="100" value="2500" oninput="updateModalCalculation()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-md text-xs font-mono focus:ring-1 focus:ring-amber-500 focus:outline-none">
+                <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1">Division</label>
+                <select id="modalDivision" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" onchange="autoSuggestRates()">
+                  <option value="Beginner">Beginner Division</option>
+                  <option value="Intermediate">Intermediate Division</option>
+                  <option value="Advanced">Advanced Division</option>
+                  <option value="Offline">Offline Division</option>
+                  <option value="Additional">Additional Contact</option>
+                </select>
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Assigned Group Batches</label>
-                <input type="number" id="modalBatchesGroup" min="0" step="1" value="2" oninput="updateModalCalculation()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-md text-xs font-mono focus:ring-1 focus:ring-amber-500 focus:outline-none">
+                <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1">Designation / Role</label>
+                <input type="text" id="modalRole" required placeholder="e.g. Beginner Head / Coach" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Adjustments & Status -->
-        <div class="grid grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Bonus / Allowances (₹)</label>
-            <input type="number" id="modalBonus" min="0" step="100" value="0" oninput="updateModalCalculation()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono text-emerald-600 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        <div class="collapsible-section border border-slate-200 rounded-xl bg-slate-50/40">
+          <div class="section-header flex items-center justify-between p-2 sm:p-3 cursor-pointer bg-slate-100/60 rounded-lg select-none" onclick="toggleSection('sec-batch')" role="button" aria-pressed="true">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Selective Batch Allocations</span>
+            <span class="text-[10px] text-slate-400 font-normal">Toggle 1-on-1, Group, or both</span>
+            <span id="chevron-sec-batch" class="text-[10px] text-slate-400 transition-transform">&#9660;</span>
           </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Deductions (₹)</label>
-            <input type="number" id="modalDeductions" min="0" step="100" value="0" oninput="updateModalCalculation()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono text-rose-600 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Payment Status</label>
-            <select id="modalStatus" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-              <option value="Paid">Paid</option>
-              <option value="Approved">Approved</option>
-              <option value="Pending" selected>Pending Review</option>
-            </select>
+          <div id="content-sec-batch" class="p-2 sm:p-3 space-y-3 sm:space-y-4">
+            <div class="bg-white border border-blue-200 rounded-lg p-2 sm:p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="flex items-center space-x-2 cursor-pointer">
+                  <input type="checkbox" id="modalEnable1on1" checked onchange="toggleBatchInputs('1on1')" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                  <span class="text-xs font-bold text-blue-900">1-on-1 Elite Batches (Individual)</span>
+                </label>
+                <span class="text-xs font-mono font-semibold text-blue-700" id="preview1on1Subtotal">&#8377;0.00</span>
+              </div>
+              <div id="block1on1" class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 pt-1">
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Rate / 1-on-1 Batch (&#8377;)</label>
+                  <input type="number" id="modalRate1on1" min="0" step="100" value="3500" oninput="updateModalCalculation()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-md text-xs font-mono focus:ring-1 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Assigned 1-on-1 Batches</label>
+                  <input type="number" id="modalBatches1on1" min="0" step="1" value="1" oninput="updateModalCalculation()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-md text-xs font-mono focus:ring-1 focus:ring-blue-500 focus:outline-none">
+                </div>
+              </div>
+            </div>
+            <div class="bg-white border border-amber-200 rounded-lg p-2 sm:p-3 space-y-2 mt-2 sm:mt-3">
+              <div class="flex items-center justify-between">
+                <label class="flex items-center space-x-2 cursor-pointer">
+                  <input type="checkbox" id="modalEnableGroup" checked onchange="toggleBatchInputs('group')" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500">
+                  <span class="text-xs font-bold text-amber-900">Group Batches (Multi-student)</span>
+                </label>
+                <span class="text-xs font-mono font-semibold text-amber-700" id="previewGroupSubtotal">&#8377;0.00</span>
+              </div>
+              <div id="blockGroup" class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 pt-1">
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Rate / Group Batch (&#8377;)</label>
+                  <input type="number" id="modalRateGroup" min="0" step="100" value="2500" oninput="updateModalCalculation()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-md text-xs font-mono focus:ring-1 focus:ring-amber-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Assigned Group Batches</label>
+                  <input type="number" id="modalBatchesGroup" min="0" step="1" value="2" oninput="updateModalCalculation()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-md text-xs font-mono focus:ring-1 focus:ring-amber-500 focus:outline-none">
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Live Formula Preview Box -->
-        <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-4 flex items-center justify-between">
+        <div class="collapsible-section border border-slate-200 rounded-xl bg-slate-50/40">
+          <div class="section-header flex items-center justify-between p-2 sm:p-3 cursor-pointer bg-slate-100/60 rounded-lg select-none" onclick="toggleSection('sec-adjust')" role="button" aria-pressed="true">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Adjustments &amp; Status</span>
+            <span id="chevron-sec-adjust" class="text-[10px] text-slate-400 transition-transform">&#9660;</span>
+          </div>
+          <div id="content-sec-adjust" class="p-2 sm:p-3 space-y-3 sm:space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1">Bonus / Allowances (&#8377;)</label>
+                <input type="number" id="modalBonus" min="0" step="100" value="0" oninput="updateModalCalculation()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono text-emerald-600 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1">Deductions (&#8377;)</label>
+                <input type="number" id="modalDeductions" min="0" step="100" value="0" oninput="updateModalCalculation()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono text-rose-600 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1">Payment Status</label>
+                <select id="modalStatus" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                  <option value="Paid">Paid</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Pending" selected>Pending Review</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3 sm:p-4 flex items-center justify-between">
           <div>
             <div class="text-xs font-semibold text-emerald-900 uppercase tracking-wide">Live Auto-Computed Salary</div>
-            <div class="text-[11px] text-emerald-700 font-mono mt-0.5" id="modalFormulaText">(1 × ₹3500) + (2 × ₹2500) + 0 - 0</div>
+            <div class="text-[11px] text-emerald-700 font-mono mt-0.5" id="modalFormulaText">(1 &#215; &#8377;3500) + (2 &#215; &#8377;2500) + 0 - 0</div>
           </div>
-          <div class="text-2xl font-bold font-mono text-emerald-800" id="modalComputedTotal">₹8,500.00</div>
+          <div class="text-2xl sm:text-3xl font-bold font-mono text-emerald-800" id="modalComputedTotal">&#8377;8,500.00</div>
         </div>
 
-        <div class="flex items-center justify-end space-x-3 pt-3">
-          <button type="button" onclick="closeCoachModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancel</button>
-          <button type="submit" id="saveCoachBtn" class="px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition">Save Coach Record</button>
+        <div class="flex items-center justify-end space-x-2 sm:space-x-3 pt-2 sm:pt-3 w-full">
+          <button type="button" onclick="closeCoachModal()" class="w-full sm:w-auto px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancel</button>
+          <button type="submit" id="saveCoachBtn" class="w-full sm:w-auto px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition">Save Coach Record</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ================================================================= -->
-  <!-- MODAL 4: DELETE CONFIRMATION MODAL                                -->
+<!-- MODAL 4: DELETE CONFIRMATION MODAL                                -->
   <!-- ================================================================= -->
   <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4">
@@ -944,6 +960,28 @@
       const [y, m, day] = dateStr.split('-').map(Number);
       payrollDate = new Date(Date.UTC(y, m - 1, day));
       renderPayrollUI();
+    }
+
+    // ========================================================
+    // REAL-TIME IST CLOCK (header, beside date picker)
+    // ========================================================
+    function getISTTimeParts() {
+      const d = getISTDateTime();
+      return {
+        h: String(d.getUTCHours()).padStart(2, '0'),
+        m: String(d.getUTCMinutes()).padStart(2, '0'),
+        s: String(d.getUTCSeconds()).padStart(2, '0'),
+      };
+    }
+
+    function startISTClock() {
+      const tick = () => {
+        const p = getISTTimeParts();
+        const el = document.getElementById('istClock');
+        if (el) el.innerText = `${p.h}:${p.m}:${p.s} IST`;
+      };
+      tick();
+      setInterval(tick, 1000);
     }
 
     // Render Master Table
@@ -1290,6 +1328,70 @@
       updateModalCalculation();
     }
 
+    // ========================================================
+    // COACH MODAL: COLLAPSIBLE SECTIONS (up/down navigation)
+    // ========================================================
+    function toggleSection(sectionId) {
+      const content = document.getElementById('content-' + sectionId);
+      const chevron = document.getElementById('chevron-' + sectionId);
+      if (!content || !chevron) return;
+      const isHidden = content.classList.toggle('hidden');
+      chevron.innerHTML = isHidden ? '&#9654;' : '&#9660;';
+    }
+
+    // ========================================================
+    // COACH MODAL: DRAG / MOVE (up/down)
+    // ========================================================
+    let dragActive = false;
+    let startX = 0;
+    let startY = 0;
+    let contentX = 0;
+    let contentY = 0;
+
+    function startDrag(e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'TEXTAREA') return;
+      dragActive = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      const contentEl = document.getElementById('coachModalContent');
+      contentX = 0;
+      contentY = 0;
+      const transform = window.getComputedStyle(contentEl).transform;
+      if (transform && transform !== 'none') {
+        const match = transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
+        if (match) { contentX = parseFloat(match[1]); contentY = parseFloat(match[2]); }
+      }
+      document.addEventListener('mousemove', onDragMove);
+      document.addEventListener('mouseup', onDragUp);
+    }
+
+    function onDragMove(e) {
+      if (!dragActive) return;
+      e.preventDefault();
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      const contentEl = document.getElementById('coachModalContent');
+      contentEl.style.transform = 'translate(' + (contentX + dx) + 'px, ' + (contentY + dy) + 'px)';
+    }
+
+    function onDragUp() {
+      dragActive = false;
+      document.removeEventListener('mousemove', onDragMove);
+      document.removeEventListener('mouseup', onDragUp);
+    }
+
+    function moveModal(dir) {
+      const contentEl = document.getElementById('coachModalContent');
+      let y = 0;
+      const transform = window.getComputedStyle(contentEl).transform;
+      if (transform && transform !== 'none') {
+        const match = transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
+        if (match) y = parseFloat(match[2]);
+      }
+      y += dir === 'up' ? -20 : 20;
+      contentEl.style.transform = 'translate(0px, ' + y + 'px)';
+    }
+
     function autoSuggestRates() {
       const div = document.getElementById('modalDivision').value;
       if (div === 'Beginner') {
@@ -1338,6 +1440,11 @@
       const phone = document.getElementById('modalPhone').value.trim();
       const division = document.getElementById('modalDivision').value;
       const role = document.getElementById('modalRole').value.trim();
+
+      // Validation
+      if (!name) { alert('Coach Full Name is required.'); document.getElementById('modalName').focus(); return false; }
+      if (!role) { alert('Designation / Role is required.'); document.getElementById('modalRole').focus(); return false; }
+      if (phone && !/^[+0-9\s\-\(\)]+$/.test(phone)) { alert('Enter a valid mobile number.'); document.getElementById('modalPhone').focus(); return false; }
 
       const has1on1 = document.getElementById('modalEnable1on1').checked;
       const hasGroup = document.getElementById('modalEnableGroup').checked;
@@ -1485,6 +1592,7 @@
       renderTable();
       setSignatureDates();
       renderPayrollUI();
+      startISTClock();
     });
   </script>
 </body>
