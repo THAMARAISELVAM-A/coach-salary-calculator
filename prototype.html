@@ -927,10 +927,26 @@
     // ========================================================
     // INDIAN STANDARD TIME (IST = UTC+5:30) DATE HELPERS
     // ========================================================
+    let liveISTTime = null;
+
     function getISTDateTime() {
+      if (liveISTTime) return new Date(liveISTTime.getTime());
       const now = new Date();
       const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
       return new Date(utcMs + 5 * 60 * 60 * 1000 + 30 * 60 * 1000);
+    }
+
+    async function fetchISTTime() {
+      try {
+        const res = await fetch('https://worldtimeapi.org/api/timezone/Asia/Kolkata', { cache: 'no-store' });
+        if (!res.ok) throw new Error('IST fetch failed');
+        const data = await res.json();
+        if (data && data.datetime) {
+          liveISTTime = new Date(data.datetime);
+        }
+      } catch (e) {
+        // silent fallback to computed IST
+      }
     }
 
     function formatISTLong(d = getISTDateTime()) {
@@ -1637,6 +1653,8 @@
       setSignatureDates();
       renderPayrollUI();
       startISTClock();
+      fetchISTTime();
+      setInterval(fetchISTTime, 60000);
     });
   </script>
 </body>
