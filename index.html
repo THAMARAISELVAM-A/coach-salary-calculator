@@ -993,8 +993,8 @@
           </div>
 
           <div class="mt-4 pt-3 border-t border-slate-200">
-            <button onclick="lockAndSignCycle()" id="signBtn" class="w-full py-2.5 px-4 text-xs font-bold text-white bg-navy-800 hover:bg-navy-900 rounded-lg shadow-sm hover:shadow transition flex items-center justify-center gap-1.5">
-              <span id="signButtonLabel">🔒 Lock Cycle & Certify Payroll</span>
+            <button onclick="certifyPayrollCycle()" id="signBtn" class="w-full py-2.5 px-4 text-xs font-bold text-white bg-navy-800 hover:bg-navy-900 rounded-lg shadow-sm hover:shadow transition flex items-center justify-center gap-1.5">
+              <span id="signButtonLabel">Save Certified Snapshot</span>
             </button>
           </div>
         </div>
@@ -1895,7 +1895,7 @@
     let payrollDate = getISTDateTime();
     let payrollMonth = payrollDate.getUTCMonth();
     let payrollYear = payrollDate.getUTCFullYear();
-    let payrollCycleLocks = {};
+    let payrollCertificates = {};
     let signerProfileName = 'Ranjith';
     let signerProfileTitle = 'Secretary of Chesskidoo';
 
@@ -1905,82 +1905,61 @@
       return `${payrollYear}-${String(payrollMonth + 1).padStart(2, '0')}`;
     }
 
+    function getCurrentCycleCertificate() {
+      return payrollCertificates[getCurrentCycleKey()] || null;
+    }
+
     function getCurrentCycleLock() {
-      const record = payrollCycleLocks[getCurrentCycleKey()];
-      return record?.locked ? record : null;
+      return null;
     }
 
     function getCyclePayrollData() {
-      const record = getCurrentCycleLock();
-      return { coaches: record?.coaches || coachesData, staff: record?.staff || staffData };
+      return { coaches: coachesData, staff: staffData };
     }
 
     function getCurrentSignerLabel() {
-      const record = getCurrentCycleLock();
-      const name = record?.signer || signerProfileName;
-      const title = record?.title || signerProfileTitle;
-      return `${name} (${title})`;
+      return `${signerProfileName} (${signerProfileTitle})`;
     }
 
     function saveSignerProfile() {
-      if (getCurrentCycleLock()) return;
       signerProfileName = document.getElementById('signerName').value.trim() || 'Ranjith';
       signerProfileTitle = document.getElementById('signerTitle').value.trim() || 'Secretary of Chesskidoo';
-      renderPayrollLockState();
+      renderCertificationState();
       saveAllAppState();
     }
 
     function requireUnlockedPayrollCycle() {
-      if (!getCurrentCycleLock()) return true;
-      alert(`Payroll for ${formatCycle()} is locked. Unlock this cycle before making changes.`);
-      return false;
+      return true;
     }
 
-    function renderPayrollLockState() {
-      const record = getCurrentCycleLock();
+    function renderCertificationState() {
+      const record = getCurrentCycleCertificate();
       const label = document.getElementById('signButtonLabel');
       const badge = document.getElementById('signatureStatusBadge');
-      if (label) label.innerText = record ? `🔓 Unlock ${formatCycle()} Payroll` : `🔒 Lock & Certify ${formatCycle()} Payroll`;
+      if (label) label.innerText = record ? 'Update Certified Snapshot' : 'Save Certified Snapshot';
       if (badge) {
-        badge.innerText = record ? `✓ Locked by ${record.signer} • Verifying seal` : 'Awaiting Cycle Certification';
+        badge.innerText = record ? `✓ Certified by ${record.signer} • changes remain enabled` : 'Awaiting Cycle Certification';
         badge.className = `text-xs px-2.5 py-0.5 rounded-full font-semibold ${record ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-amber-100 text-amber-800 border border-amber-200'}`;
       }
-      ['addCoachButton', 'addStaffButton', 'clearAllValuesButton', 'clearAllStaffButton'].forEach(id => {
-        const button = document.getElementById(id);
-        if (button) button.disabled = Boolean(record);
-      });
-      if (record) {
-        document.getElementById('previewSignerName').innerText = record.signer;
-        document.getElementById('previewSignerTitle').innerText = record.title;
-        document.getElementById('signerName').value = record.signer;
-        document.getElementById('signerTitle').value = record.title;
-        document.getElementById('signerName').disabled = true;
-        document.getElementById('signerTitle').disabled = true;
-        if (record.signature) {
-          document.getElementById('signatureImage').setAttribute('src', record.signature);
-          document.getElementById('signatureImage').classList.remove('hidden');
-        }
-        document.getElementById('kpiSignStatus').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> ${escapeHTML(record.signer)} (${escapeHTML(record.title)})`;
-        verifyPayrollCycleSeal(record, getCurrentCycleKey());
-      } else {
-        document.getElementById('signerName').value = signerProfileName;
-        document.getElementById('signerTitle').value = signerProfileTitle;
-        document.getElementById('signerName').disabled = false;
-        document.getElementById('signerTitle').disabled = false;
-      }
+      document.getElementById('signerName').value = signerProfileName;
+      document.getElementById('signerTitle').value = signerProfileTitle;
+      document.getElementById('signerName').disabled = false;
+      document.getElementById('signerTitle').disabled = false;
+      document.getElementById('kpiSignStatus').innerHTML = record
+        ? `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> ${escapeHTML(record.signer)} (${escapeHTML(record.title)})`
+        : 'Awaiting Cycle Certification';
       const signerLabel = getCurrentSignerLabel();
-      const currentLock = getCurrentCycleLock();
-      const currentSigner = currentLock?.signer || signerProfileName;
-      const currentTitle = currentLock?.title || signerProfileTitle;
       const reportSigner = document.getElementById('reportSignerLabel');
       const reportFooterSigner = document.getElementById('reportFooterSigner');
       if (reportSigner) reportSigner.innerText = signerLabel;
       if (reportFooterSigner) reportFooterSigner.innerText = signerLabel;
-      document.getElementById('reportSignerName').innerText = currentSigner;
-      document.getElementById('reportSignerTitle').innerText = currentTitle;
-      document.getElementById('slipSignerName').innerText = currentSigner;
-      document.getElementById('slipSignerTitle').innerText = currentTitle;
-      const signatureSource = currentLock?.signature || document.getElementById('signatureImage').getAttribute('src') || '';
+      document.getElementById('previewSignerName').innerText = signerProfileName;
+      document.getElementById('previewSignerTitle').innerText = signerProfileTitle;
+      document.getElementById('reportSignerName').innerText = signerProfileName;
+      document.getElementById('reportSignerTitle').innerText = signerProfileTitle;
+      document.getElementById('slipSignerName').innerText = signerProfileName;
+      document.getElementById('slipSignerTitle').innerText = signerProfileTitle;
+      const signatureSource = document.getElementById('signatureImage').getAttribute('src') || '';
       const payslipSignature = document.getElementById('slipSignatureImage');
       if (signatureSource.startsWith('data:image/')) {
         payslipSignature.setAttribute('src', signatureSource);
@@ -1990,9 +1969,14 @@
         payslipSignature.classList.add('hidden');
       }
       const reportSealDate = document.getElementById('signatureReportDate');
-      if (reportSealDate) reportSealDate.innerText = currentLock
-        ? `Certified ${new Date(currentLock.certifiedAt).toLocaleString()} • SHA-256 ${currentLock.sha256}`
+      if (reportSealDate) reportSealDate.innerText = record
+        ? `Certified ${new Date(record.certifiedAt).toLocaleString()} • SHA-256 ${record.sha256}`
         : `${formatCycle()} • Not certified`;
+      if (record) verifyPayrollCycleSeal(record, getCurrentCycleKey());
+    }
+
+    function renderPayrollLockState() {
+      renderCertificationState();
     }
 
     async function verifyPayrollCycleSeal(record, cycleKey) {
@@ -2002,9 +1986,9 @@
         const payload = new TextEncoder().encode(JSON.stringify(snapshot));
         const digest = await crypto.subtle.digest('SHA-256', payload);
         const actual = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
-        if (getCurrentCycleKey() !== cycleKey || getCurrentCycleLock() !== record || !badge) return;
+        if (getCurrentCycleKey() !== cycleKey || getCurrentCycleCertificate() !== record || !badge) return;
         if (actual === sha256) {
-          badge.innerText = `✓ Locked by ${record.signer} • Seal verified`;
+          badge.innerText = `✓ Certified by ${record.signer} • Seal verified; changes remain enabled`;
           badge.className = 'text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300';
         } else {
           badge.innerText = '⚠ Payroll seal integrity check failed';
@@ -2093,7 +2077,7 @@
 
     // Render Master Table
     function renderTable() {
-      const cycleCoaches = getCyclePayrollData().coaches;
+      const cycleCoaches = coachesData;
       const cycleLocked = Boolean(getCurrentCycleLock());
       const q = (document.getElementById('searchInput').value || '').toLowerCase();
       const divFilter = document.getElementById('divisionFilter').value;
@@ -2218,10 +2202,10 @@
               <button onclick="openPayslipModal('${c.id}')" class="px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md transition shadow-2xs" title="View & Print Official Payslip">
                 📄 Payslip
               </button>
-              <button onclick="openEditCoachModal('${c.id}')" ${cycleLocked ? 'disabled' : ''} class="px-2 py-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded transition disabled:opacity-40 disabled:cursor-not-allowed" title="${cycleLocked ? 'Unlock cycle to edit' : 'Edit Coach'}">
+              <button onclick="openEditCoachModal('${c.id}')" aria-disabled="${cycleLocked}" class="px-2 py-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded transition ${cycleLocked ? 'opacity-50 cursor-not-allowed' : ''}" title="${cycleLocked ? 'Unlock cycle to edit' : 'Edit Coach'}">
                 ✏️ Edit
               </button>
-              <button onclick="promptDeleteCoach('${c.id}')" ${cycleLocked ? 'disabled' : ''} class="px-2 py-1 text-xs font-medium text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded transition disabled:opacity-40 disabled:cursor-not-allowed" title="${cycleLocked ? 'Unlock cycle to remove' : 'Remove Coach'}">
+              <button onclick="promptDeleteCoach('${c.id}')" aria-disabled="${cycleLocked}" class="px-2 py-1 text-xs font-medium text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded transition ${cycleLocked ? 'opacity-50 cursor-not-allowed' : ''}" title="${cycleLocked ? 'Unlock cycle to remove' : 'Remove Coach'}">
                 🗑️
               </button>
             </td>
@@ -2547,6 +2531,7 @@
     }
 
     function promptClearAllValues() {
+      if (!requireUnlockedPayrollCycle()) return;
       document.getElementById('clearAllModal').classList.remove('hidden');
     }
 
@@ -2748,6 +2733,7 @@
     // CRUD: DELETE
     // ========================================================
     function promptDeleteCoach(id) {
+      if (!requireUnlockedPayrollCycle()) return;
       const c = coachesData.find(item => item.id === id);
       if (!c) return;
 
@@ -2847,26 +2833,15 @@
       if (typeof saveAllAppState === 'function') saveAllAppState();
     }
 
-    async function lockAndSignCycle() {
+    async function certifyPayrollCycle() {
       const cycleKey = getCurrentCycleKey();
-      const currentLock = getCurrentCycleLock();
-      if (currentLock) {
-        if (!confirm(`Unlock payroll for ${formatCycle()}? This allows changes to the live payroll data; the certified snapshot will remain available for audit.`)) return;
-        payrollCycleLocks[cycleKey] = { ...currentLock, locked: false, unlockedAt: new Date().toISOString() };
-        renderPayrollLockState();
-        renderTable();
-        renderStaffTable();
-        saveAllAppState();
-        return;
-      }
-
       const signer = document.getElementById('signerName').value.trim();
       const title = document.getElementById('signerTitle').value.trim();
       if (!signer || !title) {
         alert('Enter the authorized signatory name and role before certifying payroll.');
         return;
       }
-      if (!confirm(`Certify and lock payroll for ${formatCycle()}? Changes will be disabled until this cycle is unlocked.`)) return;
+      if (!confirm(`Save a certified payroll snapshot for ${formatCycle()}? Payroll will remain editable.`)) return;
 
       signerProfileName = signer;
       signerProfileTitle = title;
@@ -2889,16 +2864,13 @@
         return;
       }
 
-      snapshot.locked = true;
-      payrollCycleLocks[cycleKey] = snapshot;
+      payrollCertificates[cycleKey] = snapshot;
       document.getElementById('previewSignerName').innerText = signer;
       document.getElementById('previewSignerTitle').innerText = title;
       document.getElementById('kpiSignStatus').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> ${escapeHTML(signer)} (${escapeHTML(title)})`;
-      renderPayrollLockState();
-      renderTable();
-      renderStaffTable();
+      renderCertificationState();
       saveAllAppState();
-      alert(`Payroll for ${formatCycle()} is locked and certified by ${signer}. SHA-256: ${snapshot.sha256}`);
+      alert(`Payroll snapshot for ${formatCycle()} is certified by ${signer}. Payroll remains editable. SHA-256: ${snapshot.sha256}`);
     }
 
     // ========================================================
@@ -2940,7 +2912,7 @@
     }
 
     function renderStaffTable() {
-      const cycleStaff = getCyclePayrollData().staff;
+      const cycleStaff = staffData;
       const cycleLocked = Boolean(getCurrentCycleLock());
       const q = (document.getElementById('staffSearchInput')?.value || '').toLowerCase();
       const deptFilter = document.getElementById('staffRoleFilter')?.value || 'ALL';
@@ -3006,8 +2978,8 @@
             <td class="py-3 px-4 text-center"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${statusBadgeClass}">${s.status}</span></td>
             <td class="py-3 px-4 text-center space-x-1 whitespace-nowrap">
               <button onclick="openStaffPayslipModal('${s.id}')" class="px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md transition">📄 Payslip</button>
-              <button onclick="openEditStaffModal('${s.id}')" ${cycleLocked ? 'disabled' : ''} class="px-2 py-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded transition disabled:opacity-40 disabled:cursor-not-allowed" title="${cycleLocked ? 'Unlock cycle to edit' : 'Edit employee'}">✏️ Edit</button>
-              <button onclick="promptDeleteStaff('${s.id}')" ${cycleLocked ? 'disabled' : ''} class="px-2 py-1 text-xs font-medium text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded transition disabled:opacity-40 disabled:cursor-not-allowed" title="${cycleLocked ? 'Unlock cycle to remove' : 'Remove employee'}">🗑️</button>
+              <button onclick="openEditStaffModal('${s.id}')" aria-disabled="${cycleLocked}" class="px-2 py-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded transition ${cycleLocked ? 'opacity-50 cursor-not-allowed' : ''}" title="${cycleLocked ? 'Unlock cycle to edit' : 'Edit employee'}">✏️ Edit</button>
+              <button onclick="promptDeleteStaff('${s.id}')" aria-disabled="${cycleLocked}" class="px-2 py-1 text-xs font-medium text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded transition ${cycleLocked ? 'opacity-50 cursor-not-allowed' : ''}" title="${cycleLocked ? 'Unlock cycle to remove' : 'Remove employee'}">🗑️</button>
             </td>
           `;
           tbody.appendChild(tr);
@@ -3158,6 +3130,7 @@
     }
 
     function promptClearAllStaff() {
+      if (!requireUnlockedPayrollCycle()) return;
       document.getElementById('clearAllStaffModal').classList.remove('hidden');
     }
 
@@ -3866,7 +3839,7 @@
           payrollMonth,
           payrollYear,
           payrollDate: payrollDate.toISOString(),
-          payrollCycleLocks,
+          payrollCertificates,
           signerProfileName,
           signerProfileTitle,
           signatureImage: document.getElementById('signatureImage')?.getAttribute('src')?.startsWith('data:image/')
@@ -3890,7 +3863,8 @@
         if (Number.isInteger(parsed.payrollMonth) && parsed.payrollMonth >= 0 && parsed.payrollMonth < 12) payrollMonth = parsed.payrollMonth;
         if (Number.isInteger(parsed.payrollYear)) payrollYear = parsed.payrollYear;
         if (parsed.payrollDate && !Number.isNaN(Date.parse(parsed.payrollDate))) payrollDate = new Date(parsed.payrollDate);
-        if (parsed.payrollCycleLocks && typeof parsed.payrollCycleLocks === 'object') payrollCycleLocks = parsed.payrollCycleLocks;
+        if (parsed.payrollCertificates && typeof parsed.payrollCertificates === 'object') payrollCertificates = parsed.payrollCertificates;
+        else if (parsed.payrollCycleLocks && typeof parsed.payrollCycleLocks === 'object') payrollCertificates = parsed.payrollCycleLocks;
         if (typeof parsed.signerProfileName === 'string') signerProfileName = parsed.signerProfileName;
         if (typeof parsed.signerProfileTitle === 'string') signerProfileTitle = parsed.signerProfileTitle;
         if (typeof parsed.signatureImage === 'string' && parsed.signatureImage.startsWith('data:image/')) {
