@@ -46,6 +46,8 @@
     }
   </script>
   <style>
+    html { overflow-x: clip; }
+    body { overflow-x: clip; }
     .tabular-numbers { font-variant-numeric: tabular-nums; }
     
     /* Print Styles: isolates the chosen printable report/payslip/schedule on paper */
@@ -173,17 +175,17 @@
 
   <!-- Top Navigation Header -->
   <header class="bg-navy-950 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[4rem] sm:min-h-[4rem] flex items-center justify-between gap-2 sm:gap-0">
-      <div class="flex items-center space-x-3">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg border border-emerald-300/50">
-          <img src="assets/chesskidoo-logo.png" alt="ChessKidoo logo" class="w-9 h-9 object-contain">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div class="flex min-w-0 flex-1 basis-full items-center space-x-3 sm:basis-auto">
+        <div class="w-14 h-14 shrink-0 rounded-xl bg-white flex items-center justify-center shadow-md border border-emerald-200">
+          <img src="assets/chesskidoo-logo.png" alt="ChessKidoo Academy crest" class="w-12 h-12 object-contain rounded-lg">
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="font-extrabold text-lg tracking-tight text-white">ChessKidoo Academy</span>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span class="font-extrabold text-base sm:text-lg tracking-tight text-white">ChessKidoo Academy</span>
             <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold uppercase tracking-wider">Payroll Portal</span>
           </div>
-          <div class="text-[11px] text-slate-400 font-medium">Building Champions, One Move at a Time • Reg No: TN-07-01127105</div>
+          <div class="text-[11px] text-slate-400 font-medium leading-snug">Building Champions, One Move at a Time • Reg No: TN-07-01127105</div>
         </div>
       </div>
 
@@ -194,13 +196,13 @@
         <a href="#schedule-manager-section" class="hover:text-white transition whitespace-nowrap" onclick="switchScheduleTab('monthly')">Monthly Schedule</a>
       </nav>
 
-      <div class="flex items-center space-x-3">
-        <span class="text-xs bg-slate-800/90 text-slate-300 border border-slate-700 rounded-full px-3 py-1 flex items-center">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 mr-2 animate-pulse"></span> <span id="cycleBadge">Cycle: November 2026</span>
+      <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:justify-end">
+        <span class="text-xs bg-slate-800/90 text-slate-300 border border-slate-700 rounded-full px-3 py-1 flex items-center whitespace-nowrap">
+          <span class="w-2 h-2 shrink-0 rounded-full bg-emerald-400 mr-2 animate-pulse"></span> <span id="cycleBadge">Cycle: November 2026</span>
         </span>
         <div class="flex items-center gap-1">
           <label class="text-xs text-slate-300 whitespace-nowrap">Salary Month</label>
-          <select id="payrollMonthSelect" class="text-xs bg-slate-800 border border-slate-600 rounded px-1.5 py-1 text-slate-200 focus:ring-1 focus:ring-emerald-500" onchange="syncPayrollMonthYear()">
+          <select id="payrollMonthSelect" aria-label="Salary month" class="max-w-[7rem] text-xs bg-slate-800 border border-slate-600 rounded px-1.5 py-1 text-slate-200 focus:ring-1 focus:ring-emerald-500" onchange="syncPayrollMonthYear()">
             <option value="0">January</option>
             <option value="1">February</option>
             <option value="2">March</option>
@@ -214,7 +216,7 @@
             <option value="10">November</option>
             <option value="11">December</option>
           </select>
-          <select id="payrollYearSelect" class="text-xs bg-slate-800 border border-slate-600 rounded px-1.5 py-1 text-slate-200 focus:ring-1 focus:ring-emerald-500" onchange="syncPayrollMonthYear()">
+          <select id="payrollYearSelect" aria-label="Salary year" class="text-xs bg-slate-800 border border-slate-600 rounded px-1.5 py-1 text-slate-200 focus:ring-1 focus:ring-emerald-500" onchange="syncPayrollMonthYear()">
             <option value="2024">2024</option>
             <option value="2025">2025</option>
             <option value="2026">2026</option>
@@ -224,9 +226,11 @@
             <option value="2030">2030</option>
           </select>
         </div>
-        <label class="text-xs text-slate-300 whitespace-nowrap">Payroll Date</label>
-        <input type="date" id="payrollDateInput" class="text-xs bg-slate-800 border border-slate-600 rounded px-2 py.5 text-slate-200 focus:ring-1 focus:ring-emerald-500" onchange="setPayrollDate(this.value)">
-        <span id="istClock" class="text-xs font-mono text-emerald-400 bg-slate-800/60 border border-slate-600/50 px-2 py-0.5 rounded ml-2 whitespace-nowrap">--:--:--</span>
+        <div class="flex items-center gap-1">
+          <label for="payrollDateInput" class="text-xs text-slate-300 whitespace-nowrap">Payroll Date</label>
+          <input type="date" id="payrollDateInput" class="w-[9.5rem] text-xs bg-slate-800 border border-slate-600 rounded px-2 py-1 text-slate-200 focus:ring-1 focus:ring-emerald-500" onchange="setPayrollDate(this.value)">
+        </div>
+        <span id="istClock" class="text-xs font-mono text-emerald-400 bg-slate-800/60 border border-slate-600/50 px-2 py-1 rounded whitespace-nowrap">--:--:--</span>
         <div class="text-right hidden sm:block">
           <div class="text-xs font-semibold text-white">Ranjith</div>
           <div class="text-[10px] text-emerald-400 font-medium">Secretary of Chesskidoo</div>
