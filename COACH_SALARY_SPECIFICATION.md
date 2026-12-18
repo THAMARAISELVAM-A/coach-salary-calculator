@@ -19,30 +19,32 @@ This specification defines the functional architecture, UI/UX design, data struc
 
 ## 2. Official Academy Directory & Baseline Dataset
 
-The system is pre-populated with the 16 coaches from the official 2026 Batch Handling Report:
+The system is pre-populated with the 12 active coaches retained from the official 2026 Batch Handling Report:
 
 | S.No | Coach Name | Division | Designation / Role | Mobile Number | Recorded Batches | Default 1-on-1 / Group Split |
 | :---: | :--- | :--- | :--- | :--- | :---: | :---: |
 | **1** | **Gyan Surya** | Beginner | **Beginner Head** | +91 79047 76060 | 3 | 1 (1-on-1) + 2 (Group) |
-| **2** | **Shripathy** | Beginner | Beginner Coach | +91 73588 81906 | 1 | 0 (1-on-1) + 1 (Group) |
-| **3** | **Kirubhakaran**| Beginner | Beginner Coach | +91 90034 19713 | 1 | 0 (1-on-1) + 1 (Group) |
-| **4** | **Sudhin Bharathi**| Beginner | Beginner Coach | +91 63798 09220 | 3 | 1 (1-on-1) + 2 (Group) |
-| **5** | **Gayathri** | Beginner | Beginner Coach | +91 7639 859 997 | 1 | 0 (1-on-1) + 1 (Group) |
-| **6** | **Aravind** | Beginner | Beginner Coach | +91 63828 88597 | 1 | 0 (1-on-1) + 1 (Group) |
-| **7** | **Vishnu** | Intermediate | **Intermediate Head** | +91 63791 75193 | 1 | 1 (1-on-1) + 0 (Group) |
-| **8** | **Yogesh** | Intermediate | Intermediate Coach | +91 80567 35058 | 4 | 2 (1-on-1) + 2 (Group) |
-| **9** | **Ayush** | Intermediate | Intermediate Coach | +91 88899 45324 | 1 | 0 (1-on-1) + 1 (Group) |
-| **10**| **Sivaram** | Intermediate | Intermediate Coach | +91 96291 59456 | 2 | 1 (1-on-1) + 1 (Group) |
-| **11**| **Ranjith** | Advanced | **Advanced Head & Secretary** | +91 90258 46663 | 2 | 1 (1-on-1) + 1 (Group) |
-| **12**| **Arivuselvan** | Advanced | Advanced Coach | +91 75501 51974 | 3 | 1 (1-on-1) + 2 (Group) |
-| **13**| **Ramesh Kumar** | Offline | Offline Coach | +91 97906 69333 | — | Configurable |
-| **14**| **Viveka** | Offline | Offline Coach | +91 81227 70437 | — | Configurable |
-| **15**| **Sarhan** | Offline | Offline Coach | — | — | Configurable |
-| **16**| **Sujith** | Additional Contact| Academy Coach | +91 73958 92155 | — | Configurable |
+| **2** | **Gayathri** | Beginner | Beginner Coach | +91 7639 859 997 | 1 | 0 (1-on-1) + 1 (Group) |
+| **3** | **Aravind** | Beginner | Beginner Coach | +91 63828 88597 | 1 | 0 (1-on-1) + 1 (Group) |
+| **4** | **Vishnu** | Intermediate | **Intermediate Head** | +91 63791 75193 | 1 | 1 (1-on-1) + 0 (Group) |
+| **5** | **Yogesh** | Intermediate | Intermediate Coach | +91 80567 35058 | 4 | 2 (1-on-1) + 2 (Group) |
+| **6** | **Ayush** | Intermediate | Intermediate Coach | +91 88899 45324 | 1 | 0 (1-on-1) + 1 (Group) |
+| **7**| **Sivaram** | Intermediate | Intermediate Coach | +91 96291 59456 | 2 | 1 (1-on-1) + 1 (Group) |
+| **8**| **Ranjith** | Advanced | **Advanced Head & Secretary** | +91 90258 46663 | 2 | 1 (1-on-1) + 1 (Group) |
+| **9**| **Arivuselvan** | Advanced | Advanced Coach | +91 75501 51974 | 3 | 1 (1-on-1) + 2 (Group) |
+| **10**| **Ramesh Kumar** | Offline | Offline Coach | +91 97906 69333 | — | Configurable |
+| **11**| **Viveka** | Offline | Offline Coach | +91 81227 70437 | — | Configurable |
+| **12**| **Sarhan** | Offline | Offline Coach | — | — | Configurable |
 
-*Total Baseline Online Batches:* **23 Batches**  
-*Authorized Signatory:* **Ranjith (Secretary of Chesskidoo)**  
+*Total Active Coaches:* **12**
+
+*Total Baseline Online Batches:* **18 Batches**
+
+*Authorized Signatory:* **Ranjith (Secretary of Chesskidoo)**
+
 *Highest Allocation:* **Yogesh** (4 Batches)
+
+**Roster update:** Shripathy, Kirubhakaran, Sudhin Bharathi, and Sujith have been removed from the active directory and schedule. Their prior certification snapshots, if any, remain historical records.
 
 ---
 

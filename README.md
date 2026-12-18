@@ -7,12 +7,13 @@
 
 ## 🚀 Key Features
 
-* **Official 16-Coach Directory Pre-loaded:**
-  * **Beginner Division:** Gyan Surya (Beginner Head, 3 Batches), Shripathy (1), Kirubhakaran (1), Sudhin Bharathi (3), Gayathri (1), Aravind (1)
+* **12-Coach Directory Pre-loaded:**
+  * **Beginner Division:** Gyan Surya (Beginner Head, 3 Batches), Gayathri (1), Aravind (1)
   * **Intermediate Division:** Vishnu (Intermediate Head, 1 Batch), Yogesh (4 Batches - Highest Allocation), Ayush (1), Sivaram (2)
   * **Advanced Division:** Ranjith (Advanced Head, 2 Batches), Arivuselvan (3)
   * **Offline Division:** Ramesh Kumar, Viveka, Sarhan
-  * **Additional Academy Contact:** Sujith
+  * The active directory contains the current coaching and offline staff roster.
+* **18 Baseline Online Batches** across the Beginner, Intermediate, and Advanced divisions.
 * **Selective 1-on-1 & Group Batch Architecture:**
   * Coaches can be independently assigned 1-on-1 private batches, group classes, or both.
   * Real-time automated formula calculation:

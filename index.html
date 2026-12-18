@@ -48,22 +48,18 @@
   <style>
     .tabular-numbers { font-variant-numeric: tabular-nums; }
     
-    /* Print Styles: isolates the open modal printable content on paper */
+    /* Print Styles: isolates the chosen printable report/payslip/schedule on paper */
     @media print {
-      header, main, footer { display: none !important; }
-      body { background: #ffffff !important; }
+      header, footer, .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
 
-      body * { visibility: hidden; }
+      body[data-print-mode] main > * { display: none !important; }
+      body[data-print-mode] > div.fixed { display: none !important; }
 
-      #payslipModal:not(.hidden) #printablePayslip,
-      #payslipModal:not(.hidden) #printablePayslip *,
-      #fullReportModal:not(.hidden) #printableReport,
-      #fullReportModal:not(.hidden) #printableReport * {
-        visibility: visible !important;
-      }
-
-      #payslipModal:not(.hidden),
-      #fullReportModal:not(.hidden) {
+      body[data-print-mode="payslip"] #payslipModal,
+      body[data-print-mode="report"] #fullReportModal,
+      body[data-print-mode="matrix"] #matrixPreviewModal {
+        display: block !important;
         position: static !important;
         background: transparent !important;
         padding: 0 !important;
@@ -72,8 +68,9 @@
         max-height: none !important;
       }
 
-      #payslipModal:not(.hidden) > div,
-      #fullReportModal:not(.hidden) > div {
+      body[data-print-mode="payslip"] #payslipModal > div,
+      body[data-print-mode="report"] #fullReportModal > div,
+      body[data-print-mode="matrix"] #matrixPreviewModal > div {
         box-shadow: none !important;
         border: none !important;
         border-radius: 0 !important;
@@ -83,53 +80,154 @@
         overflow: visible !important;
       }
 
-      #printablePayslip, #printableReport {
+      body[data-print-mode="matrix"] #matrixPreviewModal .overflow-x-auto {
+        overflow: visible !important;
+      }
+      body[data-print-mode="matrix"] #printableMatrix {
+        width: 100% !important;
+        padding: 0 !important;
+      }
+      body[data-print-mode="matrix"] .matrix-print-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed !important;
+        font-size: 7pt !important;
+      }
+      body[data-print-mode="matrix"] .matrix-print-table th,
+      body[data-print-mode="matrix"] .matrix-print-table td {
+        min-width: 0 !important;
+        padding: 3px !important;
+        overflow-wrap: anywhere !important;
+        vertical-align: top !important;
+      }
+      body[data-print-mode="matrix"] .matrix-print-table th:first-child,
+      body[data-print-mode="matrix"] .matrix-print-table td:first-child {
+        width: 17% !important;
+      }
+      body[data-print-mode="matrix"] .matrix-print-table th:not(:first-child),
+      body[data-print-mode="matrix"] .matrix-print-table td:not(:first-child) {
+        width: 11.85% !important;
+      }
+      body[data-print-mode="matrix"] .matrix-print-table tbody tr,
+      body[data-print-mode="matrix"] .matrix-print-table td > div {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      body[data-print-mode="matrix"] .matrix-print-table td > div {
+        margin-bottom: 3px !important;
+        padding: 3px !important;
+        font-size: 7pt !important;
+      }
+
+      body[data-print-mode="monthly"] main > *:not(#page-payroll) {
+        display: none !important;
+      }
+      body[data-print-mode="monthly"] main > #page-payroll {
+        display: block !important;
+      }
+      body[data-print-mode="monthly"] #page-payroll > *:not(#page-schedule) {
+        display: none !important;
+      }
+      body[data-print-mode="monthly"] #page-schedule,
+      body[data-print-mode="monthly"] #schedule-manager-section,
+      body[data-print-mode="monthly"] #monthlySchedulePanel {
+        display: block !important;
+      }
+      body[data-print-mode="monthly"] #schedule-manager-section > *:not(#monthlySchedulePanel) {
+        display: none !important;
+      }
+      body[data-print-mode="monthly"] #monthlySchedulePanel > *:not(#printableMonthlySchedule) {
+        display: none !important;
+      }
+
+      #printablePayslip, #printableReport, #printableMatrix, #printableMonthlySchedule {
         position: static !important;
-        left: auto !important;
-        top: auto !important;
         width: 100% !important;
         margin: 0 !important;
-        padding: 20px !important;
+        padding: 12px !important;
         box-shadow: none !important;
         border: none !important;
         overflow: visible !important;
         max-height: none !important;
         height: auto !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
 
-      .no-print { display: none !important; }
+      /* Fallback when user presses Ctrl+P directly inside an open modal */
+      body:not([data-print-mode]) main { display: none !important; }
+      body:not([data-print-mode]) #payslipModal:not(.hidden),
+      body:not([data-print-mode]) #fullReportModal:not(.hidden),
+      body:not([data-print-mode]) #matrixPreviewModal:not(.hidden) {
+        position: static !important;
+        background: transparent !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        max-height: none !important;
+      }
     }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col">
 
+    <!-- ======================================================== -->
+    <!-- PAGE SWITCHER JAVASCRIPT FUNCTION                        -->
+    <!-- ======================================================== -->
+    <script>
+      function switchAppPage(page) {
+        const pagePayroll = document.getElementById('page-payroll');
+        const pageSchedule = document.getElementById('page-schedule');
+        const showSchedule = page === 'schedule';
+
+        if (pagePayroll && pageSchedule) {
+          pagePayroll.style.display = 'block';
+          Array.from(pagePayroll.children).forEach(child => {
+            if (child !== pageSchedule) child.style.display = showSchedule ? 'none' : '';
+          });
+          pageSchedule.style.display = showSchedule ? 'block' : 'none';
+        }
+
+        const activePage = showSchedule ? 'schedule' : 'payroll';
+        [['navPagePayroll', 'payroll'], ['navPageSchedule', 'schedule']].forEach(([id, navPage]) => {
+          const navButton = document.getElementById(id);
+          if (!navButton) return;
+          const isActive = navPage === activePage;
+          navButton.classList.toggle('text-emerald-300', isActive);
+          navButton.classList.toggle('bg-white/10', isActive);
+          navButton.classList.toggle('text-slate-300', !isActive);
+          navButton.setAttribute('aria-current', isActive ? 'page' : 'false');
+        });
+      }
+    </script>
+
   <!-- Top Navigation Header -->
   <header class="bg-navy-950 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[4rem] sm:min-h-[4rem] flex items-center justify-between gap-2 sm:gap-0">
-      <div class="flex items-center space-x-3">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg border border-emerald-300/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div class="flex min-w-0 flex-1 basis-full items-center space-x-3 sm:basis-auto">
+        <div class="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg border border-emerald-300/50">
           <img src="assets/chesskidoo-logo.png" alt="ChessKidoo logo" class="w-9 h-9 object-contain">
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="font-extrabold text-lg tracking-tight text-white">ChessKidoo Academy</span>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span class="font-extrabold text-base sm:text-lg tracking-tight text-white">ChessKidoo Academy</span>
             <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold uppercase tracking-wider">Payroll Portal</span>
           </div>
-          <div class="text-[11px] text-slate-400 font-medium">Building Champions, One Move at a Time • Reg No: TN-07-01127105</div>
+          <div class="text-[11px] text-slate-400 font-medium leading-snug">Building Champions, One Move at a Time • Reg No: TN-07-01127105</div>
         </div>
       </div>
 
-      <nav class="hidden md:flex space-x-6 text-sm font-medium text-slate-300">
-        <a href="#" class="text-emerald-400 font-semibold border-b-2 border-emerald-400 pb-1">Salary &amp; Payroll</a>
+      <nav aria-label="Main navigation" class="order-3 flex w-full flex-wrap items-center gap-1 border-t border-slate-800 pt-2 text-xs font-medium sm:order-none sm:w-auto sm:border-0 sm:pt-0">
+        <button type="button" id="navPagePayroll" aria-current="page" onclick="switchAppPage('payroll')" class="min-w-0 rounded-md bg-white/10 px-2 py-2 text-center text-emerald-300 font-semibold transition hover:bg-white/15 sm:px-3 cursor-pointer">Coaches &amp; Employees</button>
+        <button type="button" id="navPageSchedule" aria-current="false" onclick="switchAppPage('schedule')" class="min-w-0 rounded-md px-2 py-2 text-center text-slate-300 font-semibold transition hover:bg-white/10 hover:text-white sm:px-3 cursor-pointer">Schedule Matrix</button>
       </nav>
 
-      <div class="flex items-center space-x-3">
-        <span class="text-xs bg-slate-800/90 text-slate-300 border border-slate-700 rounded-full px-3 py-1 flex items-center">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 mr-2 animate-pulse"></span> <span id="cycleBadge">Cycle: November 2026</span>
+      <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:justify-end">
+        <span class="text-xs bg-slate-800/90 text-slate-300 border border-slate-700 rounded-full px-3 py-1 flex items-center whitespace-nowrap">
+          <span class="w-2 h-2 shrink-0 rounded-full bg-emerald-400 mr-2 animate-pulse"></span> <span id="cycleBadge">Cycle: November 2026</span>
         </span>
         <div class="flex items-center gap-1">
           <label class="text-xs text-slate-300 whitespace-nowrap">Salary Month</label>
-          <select id="payrollMonthSelect" class="text-xs bg-slate-800 border border-slate-600 rounded px-1.5 py-1 text-slate-200 focus:ring-1 focus:ring-emerald-500" onchange="syncPayrollMonthYear()">
+          <select id="payrollMonthSelect" aria-label="Salary month" class="max-w-[7rem] text-xs bg-slate-800 border border-slate-600 rounded px-1.5 py-1 text-slate-200 focus:ring-1 focus:ring-emerald-500" onchange="syncPayrollMonthYear()">
             <option value="0">January</option>
             <option value="1">February</option>
             <option value="2">March</option>
@@ -143,7 +241,7 @@
             <option value="10">November</option>
             <option value="11">December</option>
           </select>
-          <select id="payrollYearSelect" class="text-xs bg-slate-800 border border-slate-600 rounded px-1.5 py-1 text-slate-200 focus:ring-1 focus:ring-emerald-500" onchange="syncPayrollMonthYear()">
+          <select id="payrollYearSelect" aria-label="Salary year" class="text-xs bg-slate-800 border border-slate-600 rounded px-1.5 py-1 text-slate-200 focus:ring-1 focus:ring-emerald-500" onchange="syncPayrollMonthYear()">
             <option value="2024">2024</option>
             <option value="2025">2025</option>
             <option value="2026">2026</option>
@@ -153,9 +251,11 @@
             <option value="2030">2030</option>
           </select>
         </div>
-        <label class="text-xs text-slate-300 whitespace-nowrap">Payroll Date</label>
-        <input type="date" id="payrollDateInput" class="text-xs bg-slate-800 border border-slate-600 rounded px-2 py.5 text-slate-200 focus:ring-1 focus:ring-emerald-500" onchange="setPayrollDate(this.value)">
-        <span id="istClock" class="text-xs font-mono text-emerald-400 bg-slate-800/60 border border-slate-600/50 px-2 py-0.5 rounded ml-2 whitespace-nowrap">--:--:--</span>
+        <div class="flex items-center gap-1">
+          <label for="payrollDateInput" class="text-xs text-slate-300 whitespace-nowrap">Payroll Date</label>
+          <input type="date" id="payrollDateInput" class="w-[9.5rem] text-xs bg-slate-800 border border-slate-600 rounded px-2 py-1 text-slate-200 focus:ring-1 focus:ring-emerald-500" onchange="setPayrollDate(this.value)">
+        </div>
+        <span id="istClock" class="text-xs font-mono text-emerald-400 bg-slate-800/60 border border-slate-600/50 px-2 py-1 rounded whitespace-nowrap">--:--:--</span>
         <div class="text-right hidden sm:block">
           <div class="text-xs font-semibold text-white">Ranjith</div>
           <div class="text-[10px] text-emerald-400 font-medium">Secretary of Chesskidoo</div>
@@ -165,7 +265,27 @@
   </header>
 
   <!-- Main Content Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-8 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 space-y-6">
+
+    <!-- ======================================================== -->
+    <!-- PAGE 1: COACHES & OTHER EMPLOYEES PAYROLL + SIGN-OFF     -->
+    <!-- ======================================================== -->
+    <div id="page-payroll" class="space-y-6">
+
+      <!-- Quick Section Filter inside Page 1 (Coaches vs Other Employees) -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100/80 border border-slate-200 rounded-xl px-3 py-2 no-print">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">View:</span>
+          <button type="button" id="subTabAll" onclick="switchPayrollSubView('all')" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-2xs transition">All (Coaches + Employees)</button>
+          <button type="button" id="subTabCoaches" onclick="switchPayrollSubView('coaches')" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-700 hover:bg-white transition">Coaches Only</button>
+          <button type="button" id="subTabStaff" onclick="switchPayrollSubView('staff')" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-700 hover:bg-white transition">Other Employees Only</button>
+        </div>
+        <button type="button" onclick="switchAppPage('schedule')" class="text-xs font-semibold text-indigo-700 hover:text-indigo-900 px-2.5 py-1 rounded-lg hover:bg-white transition">
+          Go to Page 2: Schedule Matrix →
+        </button>
+      </div>
+
+    <section id="coach-payroll-section" class="space-y-6">
 
     <!-- Header & Action Row -->
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -175,7 +295,7 @@
         </div>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
           Coach Salary Payroll Report
-          <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">16 Directory Coaches</span>
+          <span id="coachDirectoryBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">12 Directory Coaches</span>
         </h1>
         <p class="text-xs text-slate-500 mt-1">
           Authorized Signatory: <strong class="text-slate-800">Ranjith (Secretary of Chesskidoo)</strong> • <span id="payslipCycleText">Generated for Cycle: November 2026</span>
@@ -197,9 +317,15 @@
         </button>
 
         <!-- Add Coach Button -->
-        <button onclick="openAddCoachModal()" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm hover:shadow transition">
+        <button id="addCoachButton" onclick="openAddCoachModal()" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm hover:shadow transition">
           <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
           ➕ Add Coach
+        </button>
+
+        <!-- Clear All Values Button -->
+        <button id="clearAllValuesButton" onclick="promptClearAllValues()" class="inline-flex items-center px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 shadow-sm transition" title="Clear all batch, rate, bonus and deduction values to 0 for new entry">
+          <svg class="w-4 h-4 mr-1.5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+          Clear All (0)
         </button>
       </div>
     </div>
@@ -212,7 +338,7 @@
           <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600 font-bold">₹</span>
         </div>
         <div class="text-2xl font-bold font-mono text-slate-900 mt-2" id="kpiTotalPayroll">₹0.00</div>
-        <div class="text-xs text-slate-500 font-medium mt-1">All 16 coaches computed</div>
+        <div class="text-xs text-slate-500 font-medium mt-1">Current directory payroll</div>
       </div>
 
       <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs hover:border-slate-300 transition">
@@ -220,7 +346,7 @@
           <span>Total Coaches</span>
           <span class="p-1.5 rounded-lg bg-blue-50 text-blue-600">♟</span>
         </div>
-        <div class="text-2xl font-bold font-mono text-slate-900 mt-2" id="kpiTotalCoaches">16 Coaches</div>
+        <div class="text-2xl font-bold font-mono text-slate-900 mt-2" id="kpiTotalCoaches">12 Coaches</div>
         <div class="text-xs text-emerald-600 font-medium mt-1" id="kpiActiveCoaches">12 Active with Batches</div>
       </div>
 
@@ -229,7 +355,7 @@
           <span>Recorded Batches</span>
           <span class="p-1.5 rounded-lg bg-amber-50 text-amber-600">📚</span>
         </div>
-        <div class="text-2xl font-bold font-mono text-slate-900 mt-2" id="kpiTotalBatches">23 Batches</div>
+        <div class="text-2xl font-bold font-mono text-slate-900 mt-2" id="kpiTotalBatches">18 Batches</div>
         <div class="text-xs text-indigo-600 font-medium mt-1" id="kpiBatchMix">1-on-1 vs Group split</div>
       </div>
 
@@ -255,11 +381,11 @@
 
         <select id="divisionFilter" onchange="renderTable()" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
           <option value="ALL">All Divisions (5)</option>
-          <option value="Beginner">Beginner Division (6)</option>
+          <option value="Beginner">Beginner Division (3)</option>
           <option value="Intermediate">Intermediate Division (4)</option>
           <option value="Advanced">Advanced Division (2)</option>
           <option value="Offline">Offline Division (3)</option>
-          <option value="Additional">Additional Contact (1)</option>
+          <option value="Additional">Additional Contact (0)</option>
         </select>
 
         <select id="batchTypeFilter" onchange="renderTable()" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -279,7 +405,7 @@
       </div>
 
       <div class="flex items-center space-x-2">
-        <span class="text-xs text-slate-500">Showing <span id="displayedCount" class="font-bold text-slate-800">16</span> coaches</span>
+        <span class="text-xs text-slate-500">Showing <span id="displayedCount" class="font-bold text-slate-800">12</span> coaches</span>
         <button onclick="resetFilters()" class="text-xs text-emerald-600 hover:text-emerald-800 font-semibold px-2 py-1">Reset</button>
       </div>
     </div>
@@ -309,13 +435,439 @@
       <!-- Table Summary Footer -->
       <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
         <div>
-          <span>Showing <strong id="footerCount" class="text-slate-800">16</strong> coaches. Division Heads: <strong>Gyan Surya</strong> (Beg.), <strong>Vishnu</strong> (Int.), <strong>Ranjith</strong> (Adv. & Secretary).</span>
+          <span>Showing <strong id="footerCount" class="text-slate-800">12</strong> coaches. Division Heads: <strong>Gyan Surya</strong> (Beg.), <strong>Vishnu</strong> (Int.), <strong>Ranjith</strong> (Adv. & Secretary).</span>
         </div>
         <div class="flex items-center space-x-2 font-mono text-slate-700 font-medium">
           <span>Cycle Payout: <strong id="footerTotalPayout" class="text-emerald-700 text-sm font-bold">₹0.00</strong></span>
         </div>
       </div>
     </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- SECTION 2: NON-COACHING STAFF & TEAM PAYROLL             -->
+    <!-- (Developers, Video Editors, Digital Marketing & Others)  -->
+    <!-- ======================================================== -->
+    <section id="staff-payroll-section" class="space-y-5 pt-4 border-t-2 border-slate-200">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-indigo-500"></span> Academy Operations, Tech &amp; Media Team
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+            Non-Coaching Staff &amp; Team Payroll
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800" id="staffBadgeCount">4 Team Members</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Manage the academy development, video editing, and digital marketing team payroll.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportStaffCSV()" class="inline-flex items-center px-3 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 shadow-sm transition">
+            📥 Export Staff CSV
+          </button>
+          <button id="addStaffButton" onclick="openAddStaffModal()" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+            ➕ Add Staff / Employee
+          </button>
+          <button id="clearAllStaffButton" onclick="promptClearAllStaff()" class="inline-flex items-center px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 shadow-sm transition">
+            🧹 Clear Staff (0)
+          </button>
+        </div>
+      </div>
+
+      <!-- Staff KPI Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Staff Net Payroll</div>
+            <div class="text-xl font-bold font-mono text-indigo-700 mt-1" id="staffKpiTotalPayroll">₹0</div>
+          </div>
+          <span class="p-2.5 rounded-xl bg-indigo-50 text-indigo-600 text-lg">💼</span>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Team Members</div>
+            <div class="text-xl font-bold font-mono text-slate-900 mt-1" id="staffKpiCount">4 Members</div>
+          </div>
+          <span class="p-2.5 rounded-xl bg-blue-50 text-blue-600 text-lg">💻</span>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Combined Academy Payout</div>
+            <div class="text-xl font-bold font-mono text-emerald-700 mt-1" id="combinedAcademyPayroll">₹0</div>
+          </div>
+          <span class="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 text-lg">🏦</span>
+        </div>
+      </div>
+
+      <!-- Staff Search & Filter -->
+      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        <div class="flex flex-1 flex-wrap items-center gap-2.5">
+          <div class="relative flex-1 min-w-[200px]">
+            <input type="text" id="staffSearchInput" oninput="renderStaffTable()" placeholder="Search employee name, role, or phone..." class="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          </div>
+          <select id="staffRoleFilter" onchange="renderStaffTable()" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">All Departments</option>
+            <option value="Developer">Developer / Tech</option>
+            <option value="Video Editor">Video Editor / Media</option>
+            <option value="Digital Marketing">Digital Marketing</option>
+            <option value="Design">Graphic / UI Design</option>
+            <option value="Admin">Admin / Operations</option>
+          </select>
+          <select id="staffStatusFilter" onchange="renderStaffTable()" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">All Statuses</option>
+            <option value="Paid">Paid</option>
+            <option value="Approved">Approved</option>
+            <option value="Pending">Pending Review</option>
+          </select>
+        </div>
+        <div class="flex items-center space-x-2">
+          <span class="text-xs text-slate-500">Showing <span id="staffDisplayedCount" class="font-bold text-slate-800">4</span> staff</span>
+          <button onclick="resetStaffFilters()" class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold px-2 py-1">Reset</button>
+        </div>
+      </div>
+
+      <!-- Staff Table -->
+      <div class="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-indigo-950 text-xs font-semibold text-white uppercase tracking-wider">
+                <th class="py-3 px-3 w-10 text-center">#</th>
+                <th class="py-3 px-4">Employee &amp; Department</th>
+                <th class="py-3 px-4 text-center">Employment Type</th>
+                <th class="py-3 px-4 text-right">Base Salary / Retainer</th>
+                <th class="py-3 px-4 text-right">Bonus / Deductions</th>
+                <th class="py-3 px-4 text-right">Total Net Salary</th>
+                <th class="py-3 px-4 text-center">Status</th>
+                <th class="py-3 px-4 text-center w-44">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100" id="staffTableBody"></tbody>
+          </table>
+        </div>
+        <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+          <span>Non-Coaching Team: Development, Video Editing, and Digital Marketing</span>
+          <span class="font-mono text-slate-700 font-medium">Staff Cycle Payout: <strong id="staffFooterTotal" class="text-indigo-700 text-sm font-bold">₹0</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- PAGE 2: SCHEDULE MATRIX & MONTHLY COACH PLANNER          -->
+    <!-- ======================================================== -->
+    <div id="page-schedule" class="hidden space-y-6">
+    <section id="schedule-manager-section" class="space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-amber-700 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span> Chronological Batch Rosters &amp; Calendar Planner
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+            Schedule Manager &amp; Monthly Coach Planner
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800" id="scheduleTotalSlotsBadge">14 Active Slots</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Manage unified weekly coach batch matrices, modify timings/days, print dark executive rosters, and generate individual monthly schedules.</p>
+        </div>
+
+        <!-- Mode Switcher Tabs -->
+        <div class="inline-flex bg-slate-200/80 p-1 rounded-xl border border-slate-300/70 self-start">
+          <button id="tabBtnMatrix" onclick="switchScheduleTab('matrix')" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-lg bg-navy-900 text-white shadow-sm transition">
+            🗓️ Weekly Master Matrix
+          </button>
+          <button id="tabBtnMonthly" onclick="switchScheduleTab('monthly')" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-700 hover:text-slate-900 transition">
+            📅 Individual Monthly Schedule
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: WEEKLY MASTER SCHEDULE MATRIX -->
+      <div id="masterMatrixPanel" class="space-y-4">
+        <!-- Matrix Toolbar -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
+          <div class="flex flex-1 flex-wrap items-center gap-2.5">
+            <div class="relative flex-1 min-w-[200px]">
+              <input type="text" id="scheduleSearchInput" oninput="renderScheduleMatrix()" placeholder="Search coach, batch name, or student..." class="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+            <select id="scheduleCoachFilter" onchange="renderScheduleMatrix()" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="ALL">All Coaches</option>
+            </select>
+            <select id="scheduleTypeFilter" onchange="renderScheduleMatrix()" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="ALL">All Batch Types</option>
+              <option value="1-on-1">1-on-1 Batches Only</option>
+              <option value="Group">Group Batches Only</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openMatrixPreviewModal()" class="inline-flex items-center px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg text-amber-300 bg-slate-900 hover:bg-slate-800 border border-slate-700 shadow-sm transition">
+              🖥️ Full Dark Matrix &amp; Print
+            </button>
+            <button onclick="exportScheduleCSV()" class="inline-flex items-center px-3 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 shadow-sm transition">
+              📥 Export Schedule CSV
+            </button>
+            <button onclick="openAddScheduleModal()" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition">
+              ➕ Add Batch Schedule
+            </button>
+            <button onclick="promptClearSchedule()" class="inline-flex items-center px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 shadow-sm transition">
+              🧹 Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Dark-Themed Master Matrix Card (Matches Reference Screenshot) -->
+        <div class="bg-[#0B0F19] text-slate-100 rounded-2xl border border-slate-800 shadow-xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#0F1629]">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-amber-300 tracking-tight">ChessKidoo Academy — Coach Master Schedule Matrix</h3>
+              <p class="text-[11px] text-slate-400">Complete coach rosters • Click a card to edit, drag to another day to move its recurrence, or drag onto a card to change its time order</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px]">
+              <span class="inline-flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-orange-600"></span> Group Track</span>
+              <span class="inline-flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-600"></span> Advanced / Head</span>
+              <span class="inline-flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-slate-600"></span> 1-on-1 / Standard</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[1050px]">
+              <thead>
+                <tr class="bg-[#131B2E] border-b border-slate-800 text-[11px] font-bold text-slate-300 uppercase tracking-wider">
+                  <th class="py-3 px-4 w-48 border-r border-slate-800 sticky left-0 bg-[#131B2E] z-10">Coach</th>
+                  <th class="py-3 px-2.5 text-center border-r border-slate-800 w-36">MON</th>
+                  <th class="py-3 px-2.5 text-center border-r border-slate-800 w-36">TUE</th>
+                  <th class="py-3 px-2.5 text-center border-r border-slate-800 w-36">WED</th>
+                  <th class="py-3 px-2.5 text-center border-r border-slate-800 w-36">THU</th>
+                  <th class="py-3 px-2.5 text-center border-r border-slate-800 w-36">FRI</th>
+                  <th class="py-3 px-2.5 text-center border-r border-slate-800 w-36">SAT</th>
+                  <th class="py-3 px-2.5 text-center w-36">SUN</th>
+                </tr>
+              </thead>
+              <tbody id="scheduleMatrixBody" class="divide-y divide-slate-800/80 text-xs">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: INDIVIDUAL COACH MONTHLY SCHEDULE GENERATOR -->
+      <div id="monthlySchedulePanel" class="hidden space-y-5">
+        <!-- Builder & Controls Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-5 no-print">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-slate-100">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Select Coach</label>
+                <select id="monthlyCoachSelect" onchange="renderMonthlySchedule()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Schedule Month</label>
+                <select id="monthlyMonthSelect" onchange="renderMonthlySchedule()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                  <option value="0">January</option><option value="1">February</option><option value="2">March</option>
+                  <option value="3">April</option><option value="4">May</option><option value="5">June</option>
+                  <option value="6">July</option><option value="7">August</option><option value="8">September</option>
+                  <option value="9">October</option><option value="10">November</option><option value="11" selected>December</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Year</label>
+                <select id="monthlyYearSelect" onchange="renderMonthlySchedule()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                  <option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option><option value="2028">2028</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportMonthlyScheduleCSV()" class="inline-flex items-center px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 shadow-sm transition">
+                📥 Download Monthly CSV
+              </button>
+              <button onclick="printMonthlySchedule()" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">
+                🖨️ Print / Save Monthly PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Add Batch Timing for Selected Coach -->
+          <form onsubmit="handleQuickMonthlyBatchAdd(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-700">Add / Enter Batch Timing for Monthly Schedule</div>
+              <span class="text-[11px] text-slate-500">Automatically syncs to Master Matrix &amp; generates monthly calendar dates</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 mb-1">Batch Name</label>
+                <input type="text" id="quickBatchName" required placeholder="e.g. BATCH 1 / Arjun 1-1" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 mb-1">Type</label>
+                <select id="quickBatchType" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                  <option value="Group">Group Batch</option>
+                  <option value="1-on-1">1-on-1 Batch</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 mb-1">Start Time</label>
+                <input type="time" id="quickStartTime" value="18:00" required class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 mb-1">End Time</label>
+                <input type="time" id="quickEndTime" value="19:00" required class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 mb-1">Students / Notes</label>
+                <input type="text" id="quickStudents" placeholder="e.g. Anush, Monish" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-semibold text-slate-600 mr-1">Days:</span>
+                <label class="inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-slate-300 rounded-md text-xs cursor-pointer"><input type="checkbox" name="quickDays" value="MON" checked class="text-emerald-600"> Mon</label>
+                <label class="inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-slate-300 rounded-md text-xs cursor-pointer"><input type="checkbox" name="quickDays" value="TUE" class="text-emerald-600"> Tue</label>
+                <label class="inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-slate-300 rounded-md text-xs cursor-pointer"><input type="checkbox" name="quickDays" value="WED" checked class="text-emerald-600"> Wed</label>
+                <label class="inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-slate-300 rounded-md text-xs cursor-pointer"><input type="checkbox" name="quickDays" value="THU" class="text-emerald-600"> Thu</label>
+                <label class="inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-slate-300 rounded-md text-xs cursor-pointer"><input type="checkbox" name="quickDays" value="FRI" class="text-emerald-600"> Fri</label>
+                <label class="inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-slate-300 rounded-md text-xs cursor-pointer"><input type="checkbox" name="quickDays" value="SAT" class="text-emerald-600"> Sat</label>
+                <label class="inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-slate-300 rounded-md text-xs cursor-pointer"><input type="checkbox" name="quickDays" value="SUN" class="text-emerald-600"> Sun</label>
+              </div>
+              <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-navy-800 hover:bg-navy-900 rounded-lg shadow-xs transition whitespace-nowrap">
+                ➕ Add to Monthly Schedule
+              </button>
+            </div>
+          </form>
+
+          <form onsubmit="handleMonthlySessionSubmit(event)" class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-900" id="monthlySessionFormTitle">Add a date-specific session</div>
+              <span class="text-[11px] text-emerald-800">One-time class for the selected coach and month; weekly rules stay unchanged.</span>
+            </div>
+            <input type="hidden" id="monthlySessionEditId" value="">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+              <div>
+                <label for="monthlySessionDate" class="block text-[11px] font-medium text-slate-600 mb-1">Session Date</label>
+                <input type="date" id="monthlySessionDate" required class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div class="sm:col-span-2">
+                <label for="monthlySessionName" class="block text-[11px] font-medium text-slate-600 mb-1">Batch / Class Name</label>
+                <input type="text" id="monthlySessionName" required maxlength="80" placeholder="e.g. Make-up class / Arjun" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label for="monthlySessionType" class="block text-[11px] font-medium text-slate-600 mb-1">Type</label>
+                <select id="monthlySessionType" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                  <option value="Group">Group</option><option value="1-on-1">1-on-1</option>
+                </select>
+              </div>
+              <div>
+                <label for="monthlySessionStart" class="block text-[11px] font-medium text-slate-600 mb-1">Start Time</label>
+                <input type="time" id="monthlySessionStart" value="18:00" required class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label for="monthlySessionEnd" class="block text-[11px] font-medium text-slate-600 mb-1">End Time</label>
+                <input type="time" id="monthlySessionEnd" value="19:00" required class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div class="sm:col-span-2 lg:col-span-4">
+                <label for="monthlySessionStudents" class="block text-[11px] font-medium text-slate-600 mb-1">Students / Notes</label>
+                <input type="text" id="monthlySessionStudents" maxlength="160" placeholder="Optional roster or reason for the extra session" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div class="flex items-end gap-2">
+                <button type="submit" id="monthlySessionSubmit" class="px-4 py-2 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg shadow-xs transition">Add Session</button>
+                <button type="button" id="monthlySessionCancelEdit" onclick="resetMonthlySessionForm()" class="hidden px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg">Cancel</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Selected Coach Active Batch Rules -->
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Active Weekly Batch Rules for <span id="monthlyActiveCoachLabel" class="text-emerald-700">Coach</span> (Click to alter or remove)</div>
+            <div id="monthlyBatchRulesList" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Printable Monthly Schedule Document -->
+        <div id="printableMonthlySchedule" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+          <!-- Monthly Sheet Header -->
+          <div class="border-b-2 border-navy-900 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <img src="assets/chesskidoo-logo.png" alt="ChessKidoo Academy" class="h-11 object-contain">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">ChessKidoo Academy • Individual Monthly Batch Schedule</div>
+                <h3 class="text-xl font-black text-navy-950" id="monthlyReportTitle">Gyan Surya — December 2026</h3>
+                <div class="text-xs text-slate-500" id="monthlyReportSubtitle">Beginner Head • +91 79047 76060 • Authorized by Ranjith (Secretary of Chesskidoo)</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5">
+                <div class="text-[10px] font-semibold uppercase text-emerald-700">Total Classes</div>
+                <div class="text-lg font-extrabold font-mono text-emerald-900" id="monthlyStatClasses">0</div>
+              </div>
+              <div class="bg-blue-50 border border-blue-200 rounded-lg px-3 py-1.5">
+                <div class="text-[10px] font-semibold uppercase text-blue-700">1-on-1 / Group</div>
+                <div class="text-sm font-extrabold font-mono text-blue-900 mt-0.5" id="monthlyStatMix">0 / 0</div>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5">
+                <div class="text-[10px] font-semibold uppercase text-amber-700">Total Hours</div>
+                <div class="text-lg font-extrabold font-mono text-amber-900" id="monthlyStatHours">0h</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Monthly Calendar Grid (Mon - Sun) -->
+          <div class="overflow-x-auto">
+            <div class="grid grid-cols-7 bg-navy-900 text-white text-[11px] font-bold uppercase tracking-wider text-center rounded-t-xl min-w-[780px]">
+              <div class="py-2.5 border-r border-navy-800">Monday</div>
+              <div class="py-2.5 border-r border-navy-800">Tuesday</div>
+              <div class="py-2.5 border-r border-navy-800">Wednesday</div>
+              <div class="py-2.5 border-r border-navy-800">Thursday</div>
+              <div class="py-2.5 border-r border-navy-800">Friday</div>
+              <div class="py-2.5 border-r border-navy-800">Saturday</div>
+              <div class="py-2.5">Sunday</div>
+            </div>
+            <div id="monthlyCalendarGrid" class="grid grid-cols-7 border-l border-b border-slate-200 rounded-b-xl overflow-hidden min-w-[780px]">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Detailed Monthly Session Log Table -->
+          <div class="pt-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Chronological Session Dates for the Month</div>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-100 border-b border-slate-200 text-slate-600 font-semibold uppercase text-[10px]">
+                  <tr>
+                    <th class="py-2 px-3">#</th>
+                    <th class="py-2 px-3">Date</th>
+                    <th class="py-2 px-3">Day</th>
+                    <th class="py-2 px-3">Batch Name</th>
+                    <th class="py-2 px-3">Type</th>
+                    <th class="py-2 px-3">Timing</th>
+                    <th class="py-2 px-3">Students / Notes</th>
+                    <th class="py-2 px-3 no-print">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="monthlySessionTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Monthly Schedule Footer -->
+          <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
+            <span>ChessKidoo Academy • Reg No: TN-07-01127105 • +91 88257 31470</span>
+            <span>Certified by <strong class="text-slate-800">Ranjith (Secretary of Chesskidoo)</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+      <div class="flex justify-start no-print">
+        <button type="button" onclick="switchAppPage('payroll')" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 shadow-xs transition">
+          ← Back to Page 1: Coaches &amp; Other Employees Payroll
+        </button>
+      </div>
+    </div>
+    <!-- END PAGE 2 -->
 
     <!-- ======================================================== -->
     <!-- DIGITAL SIGNATURE & AUTHORIZATION SECTION (Bottom)       -->
@@ -330,7 +882,7 @@
               ✓ Certified by Secretary
             </span>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5">Official authorization by Ranjith, Secretary of Chesskidoo, certifying all 16 coach allocations for November 2026.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Official payroll authorization by Ranjith, Secretary of Chesskidoo.</p>
         </div>
 
         <div class="flex items-center gap-2">
@@ -350,11 +902,11 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Authorized Signatory Name</label>
-              <input type="text" id="signerName" value="Ranjith" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <input type="text" id="signerName" value="Ranjith" onchange="saveSignerProfile()" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Designation / Role</label>
-              <input type="text" id="signerTitle" value="Secretary of Chesskidoo" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <input type="text" id="signerTitle" value="Secretary of Chesskidoo" onchange="saveSignerProfile()" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
             </div>
           </div>
 
@@ -379,7 +931,7 @@
                 <div class="text-xs text-slate-600">
                   <span class="font-semibold text-emerald-600 hover:text-emerald-500">Click to upload custom signature</span> or drag and drop
                 </div>
-                <p class="text-[11px] text-slate-400">Transparent PNG scan recommended (Max 2MB)</p>
+                <p class="text-[11px] text-slate-400">Transparent PNG scan recommended (Max 512KB)</p>
               </div>
             </div>
           </div>
@@ -412,12 +964,15 @@
 
           <div class="mt-4 pt-3 border-t border-slate-200">
             <button onclick="lockAndSignCycle()" id="signBtn" class="w-full py-2.5 px-4 text-xs font-bold text-white bg-navy-800 hover:bg-navy-900 rounded-lg shadow-sm hover:shadow transition flex items-center justify-center gap-1.5">
-              <span>🔒 Lock Cycle & Certify November Payroll</span>
+              <span id="signButtonLabel">🔒 Lock Cycle & Certify Payroll</span>
             </button>
           </div>
         </div>
       </div>
     </div>
+
+    </div>
+    <!-- END PAGE 1 -->
 
   </main>
 
@@ -433,7 +988,7 @@
           <span>📄</span> Official Salary Credit Receipt Preview
         </span>
         <div class="flex items-center space-x-2">
-          <button onclick="window.print()" class="px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-md shadow-xs flex items-center gap-1">
+          <button onclick="printWithMode('payslip')" class="px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-md shadow-xs flex items-center gap-1">
             <span>🖨️ Print / Save PDF</span>
           </button>
           <button onclick="closePayslipModal()" class="text-slate-500 hover:text-slate-700 text-lg px-2">✕</button>
@@ -480,8 +1035,8 @@
             <div><span class="text-slate-500">Name:</span> <strong id="slipCoachName" class="text-slate-900 font-bold uppercase ml-1">GYAN SURYA</strong></div>
             <div><span class="text-slate-500">Employee ID:</span> <span id="slipCoachId" class="font-mono font-semibold text-slate-800 ml-1">CK-01</span></div>
             <div><span class="text-slate-500">Role:</span> <strong id="slipCoachRole" class="text-slate-800 ml-1">Beginner Head</strong></div>
-            <div><span class="text-slate-500">Designation:</span> <span class="text-slate-800 ml-1">Chess Academy Mentor</span></div>
-            <div><span class="text-slate-500">Division:</span> <span id="slipCoachDivision" class="text-slate-800 ml-1">Beginner Division</span></div>
+            <div><span class="text-slate-500">Designation:</span> <span id="slipEmpDesignation" class="text-slate-800 ml-1">Chess Academy Mentor</span></div>
+            <div><span id="slipDeptLabel" class="text-slate-500">Division:</span> <span id="slipCoachDivision" class="text-slate-800 ml-1">Beginner Division</span></div>
             <div><span class="text-slate-500">Mobile Number:</span> <span id="slipCoachPhone" class="font-mono text-slate-800 ml-1">+91 79047 76060</span></div>
           </div>
 
@@ -508,19 +1063,19 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              <tr>
-                <td class="py-2.5 px-4 font-semibold text-slate-800">1-on-1 Batches</td>
+              <tr id="slipRow1on1">
+                <td class="py-2.5 px-4 font-semibold text-slate-800" id="slipLabel1on1">1-on-1 Batches</td>
                 <td class="py-2.5 px-4 text-slate-600 font-mono" id="slip1on1Details">1 batches × ₹3,500/batch</td>
                 <td class="py-2.5 px-4 text-right font-mono font-semibold text-slate-900" id="slip1on1Amount">₹3,500.00</td>
               </tr>
-              <tr>
-                <td class="py-2.5 px-4 font-semibold text-slate-800">Group Batches</td>
+              <tr id="slipRowGroup">
+                <td class="py-2.5 px-4 font-semibold text-slate-800" id="slipLabelGroup">Group Batches</td>
                 <td class="py-2.5 px-4 text-slate-600 font-mono" id="slipGroupDetails">2 batches × ₹2,500/batch</td>
                 <td class="py-2.5 px-4 text-right font-mono font-semibold text-slate-900" id="slipGroupAmount">₹5,000.00</td>
               </tr>
               <tr class="bg-slate-50/50">
-                <td class="py-2.5 px-4 font-semibold text-slate-700">Base Subtotal</td>
-                <td class="py-2.5 px-4 text-slate-500">Sum of all batch earnings</td>
+                <td class="py-2.5 px-4 font-semibold text-slate-700" id="slipBaseLabel">Base Subtotal</td>
+                <td class="py-2.5 px-4 text-slate-500" id="slipBaseDetails">Sum of all batch earnings</td>
                 <td class="py-2.5 px-4 text-right font-mono font-semibold text-slate-900" id="slipBaseAmount">₹8,500.00</td>
               </tr>
               <tr>
@@ -566,14 +1121,11 @@
           </div>
 
           <div class="text-center sm:text-right">
-            <div class="inline-block border-b border-slate-300 pb-1 mb-1">
-              <svg class="h-10 w-36 mx-auto sm:ml-auto" viewBox="0 0 200 60">
-                <path d="M10,40 C30,10 45,50 65,20 C85,-5 80,45 110,25 C140,10 150,40 190,20" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                <text x="110" y="52" font-family="sans-serif" font-size="9" fill="#15803d" font-weight="bold">Ranjith (Secretary)</text>
-              </svg>
+            <div id="slipSignatureFrame" class="w-36 h-12 border-b border-slate-300 pb-1 mb-1 flex items-end justify-center sm:ml-auto">
+              <img id="slipSignatureImage" alt="Authorized digital signature" class="max-h-11 max-w-full object-contain">
             </div>
-            <div class="text-xs font-bold text-slate-900">Ranjith</div>
-            <div class="text-[11px] font-semibold text-emerald-700">Secretary of Chesskidoo</div>
+            <div class="text-xs font-bold text-slate-900" id="slipSignerName">Ranjith</div>
+            <div class="text-[11px] font-semibold text-emerald-700" id="slipSignerTitle">Secretary of Chesskidoo</div>
             <div class="text-[10px] text-slate-400 font-mono" id="signaturePayslipDate">ChessKidoo Academy • Date: 28/11/2026</div>
           </div>
         </div>
@@ -594,7 +1146,7 @@
           <span>📊</span> ChessKidoo Academy - Full Executive Payroll Report
         </span>
         <div class="flex items-center space-x-2">
-          <button onclick="window.print()" class="px-3 py-1.5 text-xs font-semibold text-white bg-navy-800 hover:bg-navy-900 rounded-md shadow-xs flex items-center gap-1">
+          <button onclick="printWithMode('report')" class="px-3 py-1.5 text-xs font-semibold text-white bg-navy-800 hover:bg-navy-900 rounded-md shadow-xs flex items-center gap-1">
             <span>🖨️ Print Full Report</span>
           </button>
           <button onclick="closeFullReportModal()" class="text-slate-500 hover:text-slate-700 text-lg px-2">✕</button>
@@ -614,10 +1166,10 @@
                   ChessKidoo Academy - Coach Salary Payroll Report
                 </div>
                 <div class="text-xs text-slate-600 mt-0.5">
-                  Generated: <strong id="reportGeneratedDate">28/11/2026</strong> | Cycle: <strong>November 2026</strong>
+                  Generated: <strong id="reportGeneratedDate">28/11/2026</strong> | Cycle: <strong id="reportCycleLabel">November 2026</strong>
                 </div>
                 <div class="text-xs text-emerald-700 font-semibold mt-0.5">
-                  Authorized Signatory: Ranjith (Secretary of Chesskidoo)
+                  Authorized Signatory: <span id="reportSignerLabel">Ranjith (Secretary of Chesskidoo)</span>
                 </div>
               </div>
             </div>
@@ -658,15 +1210,44 @@
           </table>
         </div>
 
+        <!-- Staff & Team Payroll Summary in Full Report -->
+        <div class="pt-2 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-900">Non-Coaching Staff &amp; Operations Team Payroll</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200">
+              <thead>
+                <tr class="bg-indigo-950 text-white font-semibold uppercase text-[10px] tracking-wider">
+                  <th class="py-2 px-2 text-center border-r border-indigo-900">#</th>
+                  <th class="py-2 px-2 border-r border-indigo-900">ID</th>
+                  <th class="py-2 px-3 border-r border-indigo-900">Employee Name</th>
+                  <th class="py-2 px-3 border-r border-indigo-900">Department / Role</th>
+                  <th class="py-2 px-2 border-r border-indigo-900">Emp. Type</th>
+                  <th class="py-2 px-2 border-r border-indigo-900">Mobile</th>
+                  <th class="py-2 px-2 text-right border-r border-indigo-900">Base Salary</th>
+                  <th class="py-2 px-2 text-right border-r border-indigo-900">Bonus</th>
+                  <th class="py-2 px-2 text-right border-r border-indigo-900">Ded.</th>
+                  <th class="py-2 px-3 text-right border-r border-indigo-900">Net Total</th>
+                  <th class="py-2 px-2 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200" id="fullReportStaffTableBody"></tbody>
+            </table>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-2.5 flex items-center justify-between text-xs font-bold text-emerald-900">
+            <span>COMBINED ACADEMY PAYROLL (COACHES + NON-COACHING STAFF)</span>
+            <span class="font-mono text-base" id="fullReportGrandCombined">₹0</span>
+          </div>
+        </div>
+
         <!-- Bottom Certification & Secretary Stamp -->
         <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-600 gap-3">
           <div>
             <div class="font-bold text-slate-800">Digital Authorization Seal</div>
-            <div class="text-[11px] text-slate-500">Certified by Ranjith (Secretary of Chesskidoo) • Computer-generated audit record.</div>
+            <div class="text-[11px] text-slate-500">Certified by <span id="reportFooterSigner">Ranjith (Secretary of Chesskidoo)</span> • Computer-generated audit record.</div>
           </div>
           <div class="text-right">
-            <div class="font-bold text-slate-900">Ranjith</div>
-            <div class="text-emerald-700 font-semibold text-[11px]">Secretary of Chesskidoo</div>
+            <div class="font-bold text-slate-900" id="reportSignerName">Ranjith</div>
+            <div class="text-emerald-700 font-semibold text-[11px]" id="reportSignerTitle">Secretary of Chesskidoo</div>
             <div class="text-slate-400 font-mono text-[10px]" id="signatureReportDate">Cycle: November 2026 • Verified</div>
           </div>
         </div>
@@ -813,9 +1394,12 @@
           <div class="text-2xl sm:text-3xl font-bold font-mono text-emerald-800" id="modalComputedTotal">&#8377;8,500.00</div>
         </div>
 
-        <div class="flex items-center justify-end space-x-2 sm:space-x-3 pt-2 sm:pt-3 w-full">
-          <button type="button" onclick="closeCoachModal()" class="w-full sm:w-auto px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancel</button>
-          <button type="submit" id="saveCoachBtn" class="w-full sm:w-auto px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition">Save Coach Record</button>
+        <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 pt-2 sm:pt-3 w-full">
+          <button type="button" onclick="clearCoachModalFields()" class="w-full sm:w-auto px-4 py-2 text-sm font-semibold text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 rounded-lg transition">Clear to 0</button>
+          <div class="flex items-center space-x-2 sm:space-x-3 w-full sm:w-auto justify-end">
+            <button type="button" onclick="closeCoachModal()" class="w-full sm:w-auto px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancel</button>
+            <button type="submit" id="saveCoachBtn" class="w-full sm:w-auto px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition">Save Coach Record</button>
+          </div>
         </div>
       </form>
     </div>
@@ -840,17 +1424,301 @@
     </div>
   </div>
 
+  <!-- ================================================================= -->
+  <!-- MODAL 5: CLEAR ALL VALUES CONFIRMATION MODAL                      -->
+  <!-- ================================================================= -->
+  <div id="clearAllModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 mx-auto flex items-center justify-center text-xl font-bold">
+        🧹
+      </div>
+      <div>
+        <h4 class="text-base font-bold text-slate-900">Clear All Values to 0?</h4>
+        <p class="text-xs text-slate-500 mt-1">This will reset all coaches' 1-on-1 batches, group batches, rates, bonuses, and deductions to <strong>0</strong> and set status to <strong>Pending</strong> for fresh data entry.</p>
+      </div>
+      <div class="flex justify-center space-x-3 pt-2">
+        <button onclick="document.getElementById('clearAllModal').classList.add('hidden')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+        <button onclick="confirmClearAllValues()" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-sm">Yes, Clear All to 0</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- MODAL 6: ADD / EDIT NON-COACHING STAFF MODAL                      -->
+  <!-- ================================================================= -->
+  <div id="staffModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-indigo-50/70">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2" id="staffModalTitle">
+          <span>💼</span> Add Staff / Employee
+        </h3>
+        <button onclick="closeStaffModal()" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
+      </div>
+      <form id="staffForm" onsubmit="return handleStaffFormSubmit(event)" class="p-6 space-y-4">
+        <input type="hidden" id="editStaffId" value="">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Employee Full Name</label>
+            <input type="text" id="staffModalName" required placeholder="e.g. Karthik M" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Mobile Number</label>
+            <input type="text" id="staffModalPhone" placeholder="+91 9XXXX XXXXX" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Department</label>
+            <select id="staffModalDept" onchange="syncStaffRoleSuggestion()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              <option value="Developer">Developer / Software Tech</option>
+              <option value="Video Editor">Video Editor / Media</option>
+              <option value="Digital Marketing">Digital Marketing</option>
+              <option value="Design">Graphic / UI Design</option>
+              <option value="Admin">Academic Coordinator / Admin</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Role / Designation</label>
+            <input type="text" id="staffModalRole" required placeholder="e.g. Full-Stack Developer" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Employment Type</label>
+            <select id="staffModalEmpType" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              <option value="Full-Time">Full-Time</option>
+              <option value="Part-Time">Part-Time</option>
+              <option value="Freelance / Retainer">Freelance / Retainer</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Payment Status</label>
+            <select id="staffModalStatus" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              <option value="Paid">Paid</option>
+              <option value="Approved">Approved</option>
+              <option value="Pending" selected>Pending Review</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Base Salary (₹)</label>
+            <input type="number" id="staffModalBase" min="0" step="500" value="15000" oninput="updateStaffModalCalculation()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Bonus / Incentive (₹)</label>
+            <input type="number" id="staffModalBonus" min="0" step="100" value="0" oninput="updateStaffModalCalculation()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono text-emerald-600 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Deductions (₹)</label>
+            <input type="number" id="staffModalDeductions" min="0" step="100" value="0" oninput="updateStaffModalCalculation()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono text-rose-600 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-indigo-900 uppercase">Net Employee Salary</div>
+            <div class="text-[11px] text-indigo-700 font-mono mt-0.5" id="staffModalFormulaText">₹15,000 + ₹0 - ₹0</div>
+          </div>
+          <div class="text-2xl font-bold font-mono text-indigo-800" id="staffModalComputedTotal">₹15,000</div>
+        </div>
+
+        <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="clearStaffModalFields()" class="w-full sm:w-auto px-4 py-2 text-sm font-semibold text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 rounded-lg transition">Clear to 0</button>
+          <div class="flex items-center space-x-2 w-full sm:w-auto justify-end">
+            <button type="button" onclick="closeStaffModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+            <button type="submit" id="saveStaffBtn" class="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm">Save Employee</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 7: DELETE / CLEAR STAFF CONFIRMATION MODALS -->
+  <div id="deleteStaffModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 mx-auto flex items-center justify-center text-xl font-bold">⚠️</div>
+      <div>
+        <h4 class="text-base font-bold text-slate-900">Remove Employee Record?</h4>
+        <p class="text-xs text-slate-500 mt-1" id="deleteStaffPromptText">Confirm removal from non-coaching payroll.</p>
+      </div>
+      <input type="hidden" id="deleteStaffTargetId" value="">
+      <div class="flex justify-center space-x-3 pt-2">
+        <button onclick="document.getElementById('deleteStaffModal').classList.add('hidden')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+        <button onclick="confirmDeleteStaff()" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="clearAllStaffModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 mx-auto flex items-center justify-center text-xl font-bold">🧹</div>
+      <div>
+        <h4 class="text-base font-bold text-slate-900">Clear All Staff Values to 0?</h4>
+        <p class="text-xs text-slate-500 mt-1">This will reset all staff base salaries, bonuses, and deductions to <strong>0</strong> and status to <strong>Pending</strong>.</p>
+      </div>
+      <div class="flex justify-center space-x-3 pt-2">
+        <button onclick="document.getElementById('clearAllStaffModal').classList.add('hidden')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+        <button onclick="confirmClearAllStaff()" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg">Yes, Clear All to 0</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- MODAL 8: ADD / EDIT / ALTER SCHEDULE BATCH MODAL                  -->
+  <!-- ================================================================= -->
+  <div id="scheduleModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-amber-50/70">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2" id="scheduleModalTitle">
+          <span>🗓️</span> Add Schedule Slot
+        </h3>
+        <button onclick="closeScheduleModal()" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
+      </div>
+      <form id="scheduleForm" onsubmit="return handleScheduleFormSubmit(event)" class="p-6 space-y-4">
+        <input type="hidden" id="editScheduleId" value="">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Assigned Coach</label>
+            <select id="schedModalCoach" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Batch Name</label>
+            <input type="text" id="schedModalBatchName" required placeholder="e.g. ARIVUSELVAM BATCH 1" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Batch Type</label>
+            <select id="schedModalType" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+              <option value="Group">Group Batch</option>
+              <option value="1-on-1">1-on-1 Batch</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Start Time</label>
+            <input type="time" id="schedModalStart" required value="19:00" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-amber-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">End Time</label>
+            <input type="time" id="schedModalEnd" required value="20:00" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-amber-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-600 mb-1.5">Class Days (Weekly Recurrence)</label>
+          <div class="flex flex-wrap gap-2">
+            <label class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold cursor-pointer"><input type="checkbox" name="schedDays" value="MON"> MON</label>
+            <label class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold cursor-pointer"><input type="checkbox" name="schedDays" value="TUE"> TUE</label>
+            <label class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold cursor-pointer"><input type="checkbox" name="schedDays" value="WED"> WED</label>
+            <label class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold cursor-pointer"><input type="checkbox" name="schedDays" value="THU"> THU</label>
+            <label class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold cursor-pointer"><input type="checkbox" name="schedDays" value="FRI"> FRI</label>
+            <label class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold cursor-pointer"><input type="checkbox" name="schedDays" value="SAT"> SAT</label>
+            <label class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold cursor-pointer"><input type="checkbox" name="schedDays" value="SUN"> SUN</label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Students / Roster Notes</label>
+            <input type="text" id="schedModalStudents" placeholder="e.g. ARNIA, SADHUVIK, YUGAN" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Card Theme</label>
+            <select id="schedModalColor" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+              <option value="orange">Orange (Group Track)</option>
+              <option value="emerald">Emerald (Advanced / Head)</option>
+              <option value="slate">Slate (1-on-1 / Standard)</option>
+              <option value="blue">Indigo Blue</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+          <button type="button" id="schedDeleteBtn" onclick="deleteCurrentScheduleSlot()" class="hidden px-4 py-2 text-sm font-semibold text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 rounded-lg transition">🗑️ Delete Slot</button>
+          <div class="flex items-center space-x-2 ml-auto">
+            <button type="button" onclick="closeScheduleModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+            <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg shadow-sm">Save Schedule</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 9: CLEAR SCHEDULE CONFIRMATION -->
+  <div id="clearScheduleModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 mx-auto flex items-center justify-center text-xl font-bold">🧹</div>
+      <div>
+        <h4 class="text-base font-bold text-slate-900">Clear All Schedule Batches?</h4>
+        <p class="text-xs text-slate-500 mt-1">This removes all batch slots from the Weekly Master Matrix and Individual Monthly Schedules so you can enter fresh timings.</p>
+      </div>
+      <div class="flex justify-center space-x-3 pt-2">
+        <button onclick="document.getElementById('clearScheduleModal').classList.add('hidden')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+        <button onclick="confirmClearSchedule()" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg">Yes, Clear Schedule</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 10: FULL-SCREEN DARK MATRIX PREVIEW & PRINT (Matches Reference Image) -->
+  <div id="matrixPreviewModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-[#070B14]/95 p-3 sm:p-6">
+    <div class="bg-[#0B0F19] text-slate-100 rounded-2xl max-w-[1400px] mx-auto border border-slate-800 shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-3 bg-[#111827] border-b border-slate-800 flex items-center justify-between no-print">
+        <span class="text-xs font-bold text-amber-300 flex items-center gap-2">
+          <span>🗓️</span> Full Executive Master Schedule Matrix
+        </span>
+        <div class="flex items-center gap-2">
+          <button onclick="printWithMode('matrix')" class="px-3.5 py-1.5 text-xs font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-md shadow-xs">
+            🖨️ Print / Save Matrix PDF
+          </button>
+          <button onclick="closeMatrixPreviewModal()" class="px-3.5 py-1.5 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-md">
+            Close
+          </button>
+        </div>
+      </div>
+
+      <div id="printableMatrix" class="p-5 space-y-4 bg-[#0B0F19] text-slate-100">
+        <div class="text-center space-y-1">
+          <h2 class="text-lg sm:text-xl font-bold text-slate-100">ChessKidoo Academy — Coach Master Schedule Matrix</h2>
+          <p class="text-xs text-slate-400">Complete Unified Rosters with Strict Chronological Sequencing • Authorized by Ranjith (Secretary of Chesskidoo)</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="matrix-print-table w-full text-left border-collapse border border-slate-800">
+            <thead>
+              <tr class="bg-[#131B2E] border-b border-slate-800 text-[11px] font-bold text-slate-300 uppercase tracking-wider">
+                <th class="py-2.5 px-3 w-44 border-r border-slate-800">COACH</th>
+                <th class="py-2.5 px-2 text-center border-r border-slate-800">MON</th>
+                <th class="py-2.5 px-2 text-center border-r border-slate-800">TUE</th>
+                <th class="py-2.5 px-2 text-center border-r border-slate-800">WED</th>
+                <th class="py-2.5 px-2 text-center border-r border-slate-800">THU</th>
+                <th class="py-2.5 px-2 text-center border-r border-slate-800">FRI</th>
+                <th class="py-2.5 px-2 text-center border-r border-slate-800">SAT</th>
+                <th class="py-2.5 px-2 text-center">SUN</th>
+              </tr>
+            </thead>
+            <tbody id="fullMatrixPreviewBody" class="divide-y divide-slate-800 text-[11px]"></tbody>
+          </table>
+        </div>
+        <div class="text-[10px] text-slate-500 flex items-center justify-between pt-2 border-t border-slate-800">
+          <span>ChessKidoo Academy • Reg No: TN-07-01127105 • Verified Roster</span>
+          <span>Secretary: Ranjith</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ========================================================
-    // Official 2026 Batch Handling Report Dataset (16 Coaches)
+    // Current active directory retained from the official 2026 batch report.
     // Matches the exact figures from Image 1!
     // ========================================================
     let coachesData = [
-      // 1. BEGINNER DIVISION (6 Coaches)
+      // 1. BEGINNER DIVISION (3 Coaches)
       { id: 'CK-01', name: 'Gyan Surya', division: 'Beginner', role: 'Beginner Head', empType: 'Coach', phone: '+91 79047 76060', batches1on1: 1, rate1on1: 3500, batchesGroup: 2, rateGroup: 2500, bonus: 2500, deductions: 0, status: 'Paid' },
-      { id: 'CK-02', name: 'Shripathy', division: 'Beginner', role: 'Beginner Coach', empType: 'Coach', phone: '+91 73588 81906', batches1on1: 0, rate1on1: 3000, batchesGroup: 1, rateGroup: 2000, bonus: 0, deductions: 0, status: 'Paid' },
-      { id: 'CK-03', name: 'Kirubhakaran', division: 'Beginner', role: 'Beginner Coach', empType: 'Coach', phone: '+91 90034 19713', batches1on1: 0, rate1on1: 3000, batchesGroup: 1, rateGroup: 2000, bonus: 0, deductions: 0, status: 'Approved' },
-      { id: 'CK-04', name: 'Sudhin Bharathi', division: 'Beginner', role: 'Beginner Coach', empType: 'Coach', phone: '+91 63798 09220', batches1on1: 1, rate1on1: 3000, batchesGroup: 2, rateGroup: 2000, bonus: 500, deductions: 0, status: 'Approved' },
       { id: 'CK-05', name: 'Gayathri', division: 'Beginner', role: 'Beginner Coach', empType: 'Coach', phone: '+91 7639 859 997', batches1on1: 0, rate1on1: 3000, batchesGroup: 1, rateGroup: 2000, bonus: 0, deductions: 0, status: 'Pending' },
       { id: 'CK-06', name: 'Aravind', division: 'Beginner', role: 'Beginner Coach', empType: 'Coach', phone: '+91 63828 88597', batches1on1: 0, rate1on1: 3000, batchesGroup: 1, rateGroup: 2000, bonus: 0, deductions: 0, status: 'Pending' },
 
@@ -867,10 +1735,8 @@
       // 4. OFFLINE DIVISION (3 Coaches)
       { id: 'CK-13', name: 'Ramesh Kumar', division: 'Offline', role: 'Offline Coach', empType: 'Coach', phone: '+91 97906 69333', batches1on1: 0, rate1on1: 2500, batchesGroup: 0, rateGroup: 2000, bonus: 0, deductions: 0, status: 'Pending' },
       { id: 'CK-14', name: 'Viveka', division: 'Offline', role: 'Offline Coach', empType: 'Coach', phone: '+91 81227 70437', batches1on1: 0, rate1on1: 2500, batchesGroup: 0, rateGroup: 2000, bonus: 0, deductions: 0, status: 'Pending' },
-      { id: 'CK-15', name: 'Sarhan', division: 'Offline', role: 'Offline Coach', empType: 'Coach', phone: '—', batches1on1: 0, rate1on1: 2500, batchesGroup: 0, rateGroup: 2000, bonus: 0, deductions: 0, status: 'Pending' },
-
-      // 5. ADDITIONAL ACADEMY COACH CONTACT (1 Coach)
-      { id: 'CK-16', name: 'Sujith', division: 'Additional', role: 'Academy Coach', empType: 'Coach', phone: '+91 73958 92155', batches1on1: 0, rate1on1: 2500, batchesGroup: 0, rateGroup: 2000, bonus: 0, deductions: 0, status: 'Pending' }
+      { id: 'CK-15', name: 'Sarhan', division: 'Offline', role: 'Offline Coach', empType: 'Coach', phone: '—', batches1on1: 0, rate1on1: 2500, batchesGroup: 0, rateGroup: 2000, bonus: 0, deductions: 0, status: 'Pending' }
+      // Additional academy contacts are not part of the active coach roster.
     ];
 
     // Helper: Compute salary components for a coach
@@ -999,8 +1865,125 @@
     let payrollDate = getISTDateTime();
     let payrollMonth = payrollDate.getUTCMonth();
     let payrollYear = payrollDate.getUTCFullYear();
+    let payrollCycleLocks = {};
+    let signerProfileName = 'Ranjith';
+    let signerProfileTitle = 'Secretary of Chesskidoo';
 
     const PAYROLL_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+    function getCurrentCycleKey() {
+      return `${payrollYear}-${String(payrollMonth + 1).padStart(2, '0')}`;
+    }
+
+    function getCurrentCycleLock() {
+      const record = payrollCycleLocks[getCurrentCycleKey()];
+      return record?.locked ? record : null;
+    }
+
+    function getCyclePayrollData() {
+      const record = getCurrentCycleLock();
+      return { coaches: record?.coaches || coachesData, staff: record?.staff || staffData };
+    }
+
+    function getCurrentSignerLabel() {
+      const record = getCurrentCycleLock();
+      const name = record?.signer || signerProfileName;
+      const title = record?.title || signerProfileTitle;
+      return `${name} (${title})`;
+    }
+
+    function saveSignerProfile() {
+      if (getCurrentCycleLock()) return;
+      signerProfileName = document.getElementById('signerName').value.trim() || 'Ranjith';
+      signerProfileTitle = document.getElementById('signerTitle').value.trim() || 'Secretary of Chesskidoo';
+      renderPayrollLockState();
+      saveAllAppState();
+    }
+
+    function requireUnlockedPayrollCycle() {
+      if (!getCurrentCycleLock()) return true;
+      alert(`Payroll for ${formatCycle()} is locked. Unlock this cycle before making changes.`);
+      return false;
+    }
+
+    function renderPayrollLockState() {
+      const record = getCurrentCycleLock();
+      const label = document.getElementById('signButtonLabel');
+      const badge = document.getElementById('signatureStatusBadge');
+      if (label) label.innerText = record ? `🔓 Unlock ${formatCycle()} Payroll` : `🔒 Lock & Certify ${formatCycle()} Payroll`;
+      if (badge) {
+        badge.innerText = record ? `✓ Locked by ${record.signer} • Verifying seal` : 'Awaiting Cycle Certification';
+        badge.className = `text-xs px-2.5 py-0.5 rounded-full font-semibold ${record ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-amber-100 text-amber-800 border border-amber-200'}`;
+      }
+      ['addCoachButton', 'addStaffButton', 'clearAllValuesButton', 'clearAllStaffButton'].forEach(id => {
+        const button = document.getElementById(id);
+        if (button) button.disabled = Boolean(record);
+      });
+      if (record) {
+        document.getElementById('previewSignerName').innerText = record.signer;
+        document.getElementById('previewSignerTitle').innerText = record.title;
+        document.getElementById('signerName').value = record.signer;
+        document.getElementById('signerTitle').value = record.title;
+        document.getElementById('signerName').disabled = true;
+        document.getElementById('signerTitle').disabled = true;
+        if (record.signature) {
+          document.getElementById('signatureImage').setAttribute('src', record.signature);
+          document.getElementById('signatureImage').classList.remove('hidden');
+        }
+        document.getElementById('kpiSignStatus').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> ${escapeHTML(record.signer)} (${escapeHTML(record.title)})`;
+        verifyPayrollCycleSeal(record, getCurrentCycleKey());
+      } else {
+        document.getElementById('signerName').value = signerProfileName;
+        document.getElementById('signerTitle').value = signerProfileTitle;
+        document.getElementById('signerName').disabled = false;
+        document.getElementById('signerTitle').disabled = false;
+      }
+      const signerLabel = getCurrentSignerLabel();
+      const currentLock = getCurrentCycleLock();
+      const currentSigner = currentLock?.signer || signerProfileName;
+      const currentTitle = currentLock?.title || signerProfileTitle;
+      const reportSigner = document.getElementById('reportSignerLabel');
+      const reportFooterSigner = document.getElementById('reportFooterSigner');
+      if (reportSigner) reportSigner.innerText = signerLabel;
+      if (reportFooterSigner) reportFooterSigner.innerText = signerLabel;
+      document.getElementById('reportSignerName').innerText = currentSigner;
+      document.getElementById('reportSignerTitle').innerText = currentTitle;
+      document.getElementById('slipSignerName').innerText = currentSigner;
+      document.getElementById('slipSignerTitle').innerText = currentTitle;
+      const signatureSource = currentLock?.signature || document.getElementById('signatureImage').getAttribute('src') || '';
+      const payslipSignature = document.getElementById('slipSignatureImage');
+      if (signatureSource.startsWith('data:image/')) {
+        payslipSignature.setAttribute('src', signatureSource);
+        payslipSignature.classList.remove('hidden');
+      } else {
+        payslipSignature.removeAttribute('src');
+        payslipSignature.classList.add('hidden');
+      }
+      const reportSealDate = document.getElementById('signatureReportDate');
+      if (reportSealDate) reportSealDate.innerText = currentLock
+        ? `Certified ${new Date(currentLock.certifiedAt).toLocaleString()} • SHA-256 ${currentLock.sha256}`
+        : `${formatCycle()} • Not certified`;
+    }
+
+    async function verifyPayrollCycleSeal(record, cycleKey) {
+      const badge = document.getElementById('signatureStatusBadge');
+      try {
+        const { sha256, locked, unlockedAt, ...snapshot } = record;
+        const payload = new TextEncoder().encode(JSON.stringify(snapshot));
+        const digest = await crypto.subtle.digest('SHA-256', payload);
+        const actual = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+        if (getCurrentCycleKey() !== cycleKey || getCurrentCycleLock() !== record || !badge) return;
+        if (actual === sha256) {
+          badge.innerText = `✓ Locked by ${record.signer} • Seal verified`;
+          badge.className = 'text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300';
+        } else {
+          badge.innerText = '⚠ Payroll seal integrity check failed';
+          badge.className = 'text-xs px-2.5 py-0.5 rounded-full font-semibold bg-rose-100 text-rose-800 border border-rose-300';
+        }
+      } catch (error) {
+        if (getCurrentCycleKey() === cycleKey && badge) badge.innerText = '⚠ Payroll seal could not be verified';
+      }
+    }
 
     function formatCycle() {
       return `${PAYROLL_MONTHS[payrollMonth]} ${payrollYear}`;
@@ -1016,6 +1999,9 @@
       if (el('signaturePayslipDate')) el('signaturePayslipDate').innerHTML = `ChessKidoo Academy • Date: ${long}`;
       if (el('signatureReportDate')) el('signatureReportDate').innerHTML = `${long} • Verified`;
       if (el('reportGeneratedDate')) el('reportGeneratedDate').innerText = short;
+      if (el('reportCycleLabel')) el('reportCycleLabel').innerText = formatCycle();
+      if (el('reportSignerLabel')) el('reportSignerLabel').innerText = getCurrentSignerLabel();
+      if (el('reportFooterSigner')) el('reportFooterSigner').innerText = getCurrentSignerLabel();
       if (el('cycleBadge')) el('cycleBadge').innerText = `Cycle: ${cycle}`;
       if (el('payslipCycleText')) el('payslipCycleText').innerText = `Generated for Cycle: ${cycle}`;
       const di = el('payrollDateInput');
@@ -1024,6 +2010,10 @@
       const ys = el('payrollYearSelect');
       if (ms) ms.value = payrollMonth;
       if (ys) ys.value = payrollYear;
+      renderPayrollLockState();
+      if (typeof renderTable === 'function') renderTable();
+      if (typeof renderStaffTable === 'function') renderStaffTable();
+      if (typeof saveAllAppState === 'function') saveAllAppState();
     }
 
     function setPayrollDate(dateStr) {
@@ -1042,7 +2032,8 @@
       payrollMonth = parseInt(ms.value);
       payrollYear = parseInt(ys.value);
       const d = payrollDate;
-      payrollDate = new Date(Date.UTC(payrollYear, payrollMonth, d.getUTCDate()) + IST_OFFSET_MS);
+      const day = Math.min(d.getUTCDate(), new Date(Date.UTC(payrollYear, payrollMonth + 1, 0)).getUTCDate());
+      payrollDate = new Date(Date.UTC(payrollYear, payrollMonth, day) + IST_OFFSET_MS);
       renderPayrollUI();
     }
 
@@ -1072,6 +2063,8 @@
 
     // Render Master Table
     function renderTable() {
+      const cycleCoaches = getCyclePayrollData().coaches;
+      const cycleLocked = Boolean(getCurrentCycleLock());
       const q = (document.getElementById('searchInput').value || '').toLowerCase();
       const divFilter = document.getElementById('divisionFilter').value;
       const batchFilter = document.getElementById('batchTypeFilter').value;
@@ -1087,7 +2080,7 @@
       let displayedCount = 0;
 
       // Calculate global metrics
-      coachesData.forEach(c => {
+      cycleCoaches.forEach(c => {
         const calc = calculateCoachSalary(c);
         totalCyclePayroll += calc.total;
         total1on1Batches += (c.batches1on1 || 0);
@@ -1096,7 +2089,7 @@
       });
 
       // Filtered rows
-      coachesData.forEach((c, index) => {
+      cycleCoaches.forEach((c, index) => {
         const calc = calculateCoachSalary(c);
 
         const matchName = c.name.toLowerCase().includes(q) || c.phone.toLowerCase().includes(q) || c.role.toLowerCase().includes(q);
@@ -1153,7 +2146,10 @@
               ${c.batches1on1 > 0 ? `
                 <div class="font-semibold text-slate-800 font-mono text-xs">${c.batches1on1} @ ₹${c.rate1on1.toLocaleString('en-IN')}</div>
                 <div class="text-[11px] text-blue-700 font-semibold font-mono">₹${calc.subtotal1on1.toLocaleString('en-IN')}</div>
-              ` : `<span class="text-xs text-slate-400 italic">—</span>`}
+              ` : `
+                <div class="font-semibold text-slate-400 font-mono text-xs">0 @ ₹${(c.rate1on1 || 0).toLocaleString('en-IN')}</div>
+                <div class="text-[11px] text-slate-400 font-mono">₹0</div>
+              `}
             </td>
 
             <!-- Group Batches & Rate -->
@@ -1161,7 +2157,10 @@
               ${c.batchesGroup > 0 ? `
                 <div class="font-semibold text-slate-800 font-mono text-xs">${c.batchesGroup} @ ₹${c.rateGroup.toLocaleString('en-IN')}</div>
                 <div class="text-[11px] text-amber-700 font-semibold font-mono">₹${calc.subtotalGroup.toLocaleString('en-IN')}</div>
-              ` : `<span class="text-xs text-slate-400 italic">—</span>`}
+              ` : `
+                <div class="font-semibold text-slate-400 font-mono text-xs">0 @ ₹${(c.rateGroup || 0).toLocaleString('en-IN')}</div>
+                <div class="text-[11px] text-slate-400 font-mono">₹0</div>
+              `}
             </td>
 
             <!-- Bonuses / Deductions -->
@@ -1189,10 +2188,10 @@
               <button onclick="openPayslipModal('${c.id}')" class="px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md transition shadow-2xs" title="View & Print Official Payslip">
                 📄 Payslip
               </button>
-              <button onclick="openEditCoachModal('${c.id}')" class="px-2 py-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded transition" title="Edit Coach">
+              <button onclick="openEditCoachModal('${c.id}')" ${cycleLocked ? 'disabled' : ''} class="px-2 py-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded transition disabled:opacity-40 disabled:cursor-not-allowed" title="${cycleLocked ? 'Unlock cycle to edit' : 'Edit Coach'}">
                 ✏️ Edit
               </button>
-              <button onclick="promptDeleteCoach('${c.id}')" class="px-2 py-1 text-xs font-medium text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded transition" title="Remove Coach">
+              <button onclick="promptDeleteCoach('${c.id}')" ${cycleLocked ? 'disabled' : ''} class="px-2 py-1 text-xs font-medium text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded transition disabled:opacity-40 disabled:cursor-not-allowed" title="${cycleLocked ? 'Unlock cycle to remove' : 'Remove Coach'}">
                 🗑️
               </button>
             </td>
@@ -1204,13 +2203,17 @@
 
       // Update KPI Cards
       document.getElementById('kpiTotalPayroll').innerText = `₹${totalCyclePayroll.toLocaleString('en-IN')}`;
-      document.getElementById('kpiTotalCoaches').innerText = `${coachesData.length} Coaches`;
+      document.getElementById('kpiTotalCoaches').innerText = `${cycleCoaches.length} Coaches`;
+      document.getElementById('coachDirectoryBadge').innerText = `${cycleCoaches.length} Directory Coaches`;
       document.getElementById('kpiActiveCoaches').innerText = `${totalActiveWithBatches} Active with Batches`;
       document.getElementById('kpiTotalBatches').innerText = `${total1on1Batches + totalGroupBatches} Batches`;
       document.getElementById('kpiBatchMix').innerText = `${total1on1Batches} 1-on-1 • ${totalGroupBatches} Group`;
       document.getElementById('displayedCount').innerText = displayedCount;
       document.getElementById('footerCount').innerText = displayedCount;
       document.getElementById('footerTotalPayout').innerText = `₹${totalCyclePayroll.toLocaleString('en-IN')}`;
+      if (typeof updateCombinedAcademyPayroll === 'function') updateCombinedAcademyPayroll();
+      if (typeof populateScheduleCoachDropdowns === 'function') populateScheduleCoachDropdowns();
+      if (typeof saveAllAppState === 'function') saveAllAppState();
     }
 
     function resetFilters() {
@@ -1226,17 +2229,26 @@
     // =================================================================
     function openPayslipModal(id) {
       renderPayrollUI();
-      const c = coachesData.find(item => item.id === id);
+      const c = getCyclePayrollData().coaches.find(item => item.id === id);
       if (!c) return;
 
       const calc = calculateCoachSalary(c);
+      const cycleShort = `${PAYROLL_MONTHS[payrollMonth].slice(0, 3).toUpperCase()}${String(payrollYear).slice(-2)}`;
 
-      document.getElementById('slipRefNo').innerText = `TXN-${c.id}-NOV26`;
+      document.getElementById('slipRefNo').innerText = `TXN-${c.id}-${cycleShort}`;
       document.getElementById('slipCoachName').innerText = c.name.toUpperCase();
       document.getElementById('slipCoachId').innerText = c.id;
       document.getElementById('slipCoachRole').innerText = c.role;
+      document.getElementById('slipEmpDesignation').innerText = 'Chess Academy Mentor';
+      document.getElementById('slipDeptLabel').innerText = 'Division:';
       document.getElementById('slipCoachDivision').innerText = `${c.division} Division`;
       document.getElementById('slipCoachPhone').innerText = c.phone || '—';
+
+      // Restore batch-oriented row labels for coaches
+      document.getElementById('slipLabel1on1').innerText = '1-on-1 Batches';
+      document.getElementById('slipRowGroup').classList.remove('hidden');
+      document.getElementById('slipBaseLabel').innerText = 'Base Subtotal';
+      document.getElementById('slipBaseDetails').innerText = 'Sum of all batch earnings';
 
       // Table rows
       const b1 = c.batches1on1 || 0;
@@ -1262,6 +2274,42 @@
       document.getElementById('payslipModal').classList.remove('hidden');
     }
 
+    function openStaffPayslipModal(id) {
+      renderPayrollUI();
+      const s = getCyclePayrollData().staff.find(item => item.id === id);
+      if (!s) return;
+
+      const calc = calculateStaffSalary(s);
+      const cycleShort = `${PAYROLL_MONTHS[payrollMonth].slice(0, 3).toUpperCase()}${String(payrollYear).slice(-2)}`;
+
+      document.getElementById('slipRefNo').innerText = `TXN-${s.id}-${cycleShort}`;
+      document.getElementById('slipCoachName').innerText = s.name.toUpperCase();
+      document.getElementById('slipCoachId').innerText = s.id;
+      document.getElementById('slipCoachRole').innerText = s.role;
+      document.getElementById('slipEmpDesignation').innerText = `${s.empType} Team Member`;
+      document.getElementById('slipDeptLabel').innerText = 'Department:';
+      document.getElementById('slipCoachDivision').innerText = s.department;
+      document.getElementById('slipCoachPhone').innerText = s.phone || '—';
+
+      document.getElementById('slipLabel1on1').innerText = 'Base Monthly Salary';
+      document.getElementById('slip1on1Details').innerText = `${s.empType} (${s.department})`;
+      document.getElementById('slip1on1Amount').innerText = `₹${calc.base.toLocaleString('en-IN')}`;
+      document.getElementById('slipRowGroup').classList.add('hidden');
+      document.getElementById('slipBaseLabel').innerText = 'Gross Base Salary';
+      document.getElementById('slipBaseDetails').innerText = 'Monthly fixed compensation';
+      document.getElementById('slipBaseAmount').innerText = `₹${calc.base.toLocaleString('en-IN')}`;
+
+      document.getElementById('slipBonusNote').innerText = 'Project / performance incentive';
+      document.getElementById('slipBonusAmount').innerText = `+₹${calc.bonus.toLocaleString('en-IN')}`;
+      document.getElementById('slipDeductionAmount').innerText = `-₹${calc.deductions.toLocaleString('en-IN')}`;
+      document.getElementById('slipTotalAmount').innerText = `₹${calc.total.toLocaleString('en-IN')}`;
+
+      document.getElementById('slipTotalBadge').innerText = `₹${calc.total.toLocaleString('en-IN')}`;
+      document.getElementById('slipAmountInWords').innerText = numberToWords(calc.total);
+
+      document.getElementById('payslipModal').classList.remove('hidden');
+    }
+
     function closePayslipModal() {
       document.getElementById('payslipModal').classList.add('hidden');
     }
@@ -1271,6 +2319,7 @@
     // =================================================================
     function openFullReportModal() {
       renderPayrollUI();
+      const { coaches, staff } = getCyclePayrollData();
       const tbody = document.getElementById('fullReportTableBody');
       tbody.innerHTML = '';
 
@@ -1280,7 +2329,7 @@
       let grandDed = 0;
       let grandTotal = 0;
 
-      coachesData.forEach((c, index) => {
+      coaches.forEach((c, index) => {
         const calc = calculateCoachSalary(c);
         grand1on1Sub += calc.subtotal1on1;
         grandGroupSub += calc.subtotalGroup;
@@ -1327,6 +2376,53 @@
       `;
       tbody.appendChild(totalTr);
 
+      // Populate Staff Payroll table inside Full Report
+      const staffBody = document.getElementById('fullReportStaffTableBody');
+      staffBody.innerHTML = '';
+      let staffGrandBase = 0;
+      let staffGrandBonus = 0;
+      let staffGrandDed = 0;
+      let staffGrandTotal = 0;
+
+      staff.forEach((s, index) => {
+        const sc = calculateStaffSalary(s);
+        staffGrandBase += sc.base;
+        staffGrandBonus += sc.bonus;
+        staffGrandDed += sc.deductions;
+        staffGrandTotal += sc.total;
+
+        const str = document.createElement('tr');
+        str.className = index % 2 === 0 ? 'bg-white' : 'bg-slate-50/70';
+        str.innerHTML = `
+          <td class="py-2 px-2 text-center font-mono border-r border-slate-200 text-slate-500">${index + 1}</td>
+          <td class="py-2 px-2 font-mono font-semibold border-r border-slate-200 text-slate-700">${s.id}</td>
+          <td class="py-2 px-3 font-semibold border-r border-slate-200 text-slate-900">${s.name}</td>
+          <td class="py-2 px-3 border-r border-slate-200 text-slate-700">${s.department} • ${s.role}</td>
+          <td class="py-2 px-2 border-r border-slate-200 text-slate-500">${s.empType}</td>
+          <td class="py-2 px-2 font-mono border-r border-slate-200 text-slate-600 text-[11px]">${s.phone}</td>
+          <td class="py-2 px-2 text-right font-mono border-r border-slate-200">₹${sc.base.toLocaleString('en-IN')}</td>
+          <td class="py-2 px-2 text-right font-mono text-emerald-600 border-r border-slate-200">+₹${sc.bonus.toLocaleString('en-IN')}</td>
+          <td class="py-2 px-2 text-right font-mono text-rose-600 border-r border-slate-200">₹${sc.deductions.toLocaleString('en-IN')}</td>
+          <td class="py-2 px-3 text-right font-mono font-bold border-r border-slate-200 text-indigo-900">₹${sc.total.toLocaleString('en-IN')}</td>
+          <td class="py-2 px-2 text-center font-semibold text-[11px] ${s.status === 'Paid' ? 'text-emerald-700' : (s.status === 'Approved' ? 'text-blue-700' : 'text-amber-700')}">${s.status}</td>
+        `;
+        staffBody.appendChild(str);
+      });
+
+      const staffTotalTr = document.createElement('tr');
+      staffTotalTr.className = "bg-indigo-950 text-white font-bold text-xs";
+      staffTotalTr.innerHTML = `
+        <td class="py-2 px-3 text-center uppercase tracking-wider" colspan="6">TOTAL NON-COACHING STAFF PAYROLL</td>
+        <td class="py-2 px-2 text-right font-mono">₹${staffGrandBase.toLocaleString('en-IN')}</td>
+        <td class="py-2 px-2 text-right font-mono text-emerald-300">+₹${staffGrandBonus.toLocaleString('en-IN')}</td>
+        <td class="py-2 px-2 text-right font-mono text-rose-300">₹${staffGrandDed.toLocaleString('en-IN')}</td>
+        <td class="py-2 px-3 text-right font-mono text-amber-300">₹${staffGrandTotal.toLocaleString('en-IN')}</td>
+        <td class="py-2 px-2 text-center text-emerald-300">Verified</td>
+      `;
+      staffBody.appendChild(staffTotalTr);
+
+      document.getElementById('fullReportGrandCombined').innerText = `₹${(grandTotal + staffGrandTotal).toLocaleString('en-IN')}`;
+
       document.getElementById('fullReportModal').classList.remove('hidden');
     }
 
@@ -1338,6 +2434,7 @@
     // CRUD: ADD & EDIT MODAL
     // ========================================================
     function openAddCoachModal() {
+      if (!requireUnlockedPayrollCycle()) return;
       document.getElementById('editCoachId').value = '';
       document.getElementById('modalTitle').innerHTML = '<span>♞</span> Add New Coach';
       document.getElementById('saveCoachBtn').innerText = 'Add Coach to Directory';
@@ -1363,6 +2460,7 @@
     }
 
     function openEditCoachModal(id) {
+      if (!requireUnlockedPayrollCycle()) return;
       const c = coachesData.find(item => item.id === id);
       if (!c) return;
 
@@ -1375,15 +2473,13 @@
       document.getElementById('modalDivision').value = c.division;
       document.getElementById('modalRole').value = c.role;
 
-      const has1on1 = (c.batches1on1 || 0) > 0 || c.rate1on1 > 0;
-      document.getElementById('modalEnable1on1').checked = has1on1;
-      document.getElementById('modalBatches1on1').value = c.batches1on1 || 0;
-      document.getElementById('modalRate1on1').value = c.rate1on1 || 3500;
+      document.getElementById('modalEnable1on1').checked = true;
+      document.getElementById('modalBatches1on1').value = c.batches1on1 ?? 0;
+      document.getElementById('modalRate1on1').value = c.rate1on1 ?? 0;
 
-      const hasGroup = (c.batchesGroup || 0) > 0 || c.rateGroup > 0;
-      document.getElementById('modalEnableGroup').checked = hasGroup;
-      document.getElementById('modalBatchesGroup').value = c.batchesGroup || 0;
-      document.getElementById('modalRateGroup').value = c.rateGroup || 2500;
+      document.getElementById('modalEnableGroup').checked = true;
+      document.getElementById('modalBatchesGroup').value = c.batchesGroup ?? 0;
+      document.getElementById('modalRateGroup').value = c.rateGroup ?? 0;
 
       document.getElementById('modalBonus').value = c.bonus || 0;
       document.getElementById('modalDeductions').value = c.deductions || 0;
@@ -1397,6 +2493,47 @@
 
     function closeCoachModal() {
       document.getElementById('coachModal').classList.add('hidden');
+    }
+
+    function clearCoachModalFields() {
+      if (!document.getElementById('editCoachId').value) {
+        document.getElementById('modalName').value = '';
+        document.getElementById('modalPhone').value = '';
+        document.getElementById('modalRole').value = '';
+      }
+      document.getElementById('modalEnable1on1').checked = true;
+      document.getElementById('modalBatches1on1').value = 0;
+      document.getElementById('modalRate1on1').value = 0;
+      document.getElementById('modalEnableGroup').checked = true;
+      document.getElementById('modalBatchesGroup').value = 0;
+      document.getElementById('modalRateGroup').value = 0;
+      document.getElementById('modalBonus').value = 0;
+      document.getElementById('modalDeductions').value = 0;
+      document.getElementById('modalStatus').value = 'Pending';
+
+      toggleBatchInputs('1on1');
+      toggleBatchInputs('group');
+      updateModalCalculation();
+    }
+
+    function promptClearAllValues() {
+      document.getElementById('clearAllModal').classList.remove('hidden');
+    }
+
+    function confirmClearAllValues() {
+      if (!requireUnlockedPayrollCycle()) return;
+      coachesData = coachesData.map(c => ({
+        ...c,
+        batches1on1: 0,
+        rate1on1: 0,
+        batchesGroup: 0,
+        rateGroup: 0,
+        bonus: 0,
+        deductions: 0,
+        status: 'Pending'
+      }));
+      document.getElementById('clearAllModal').classList.add('hidden');
+      renderTable();
     }
 
     function toggleBatchInputs(type) {
@@ -1521,6 +2658,7 @@
 
     function handleCoachFormSubmit(e) {
       e.preventDefault();
+      if (!requireUnlockedPayrollCycle()) return false;
       const editId = document.getElementById('editCoachId').value;
       const name = document.getElementById('modalName').value.trim();
       const phone = document.getElementById('modalPhone').value.trim();
@@ -1557,7 +2695,11 @@
           };
         }
       } else {
-        const newId = 'CK-' + String(coachesData.length + 1).padStart(2, '0');
+        const nextIdNumber = coachesData.reduce((max, coach) => {
+          const match = coach.id.match(/^CK-(\d+)$/);
+          return match ? Math.max(max, Number(match[1])) : max;
+        }, 0) + 1;
+        const newId = 'CK-' + String(nextIdNumber).padStart(2, '0');
         coachesData.push({
           id: newId,
           name, phone, division, role,
@@ -1585,6 +2727,7 @@
     }
 
     function confirmDeleteCoach() {
+      if (!requireUnlockedPayrollCycle()) return;
       const targetId = document.getElementById('deleteTargetId').value;
       coachesData = coachesData.filter(item => item.id !== targetId);
       document.getElementById('deleteModal').classList.add('hidden');
@@ -1595,18 +2738,20 @@
     // EXPORT TO CSV
     // ========================================================
     function exportToCSV() {
+      const { coaches } = getCyclePayrollData();
+      const signer = getCurrentSignerLabel();
       let csv = 'S.No,Coach ID,Coach Name,Division,Role,Emp Type,Mobile,1-on-1 Batches,1-on-1 Rate,Group Batches,Group Rate,1-on-1 Subtotal,Group Subtotal,Bonus,Deductions,Total Net Salary,Status,Authorized Signatory\n';
 
-      coachesData.forEach((c, idx) => {
+      coaches.forEach((c, idx) => {
         const calc = calculateCoachSalary(c);
-        csv += `${idx + 1},${c.id},"${c.name}","${c.division}","${c.role}","${c.empType || 'Coach'}","${c.phone}",${c.batches1on1 || 0},${c.rate1on1 || 0},${c.batchesGroup || 0},${c.rateGroup || 0},${calc.subtotal1on1},${calc.subtotalGroup},${calc.bonus},${calc.deductions},${calc.total},"${c.status}","Ranjith (Secretary)"\n`;
+        csv += `${idx + 1},${c.id},"${c.name}","${c.division}","${c.role}","${c.empType || 'Coach'}","${c.phone}",${c.batches1on1 || 0},${c.rate1on1 || 0},${c.batchesGroup || 0},${c.rateGroup || 0},${calc.subtotal1on1},${calc.subtotalGroup},${calc.bonus},${calc.deductions},${calc.total},"${c.status}","${signer}"\n`;
       });
 
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `ChessKidoo_Coach_Payroll_Report_Nov_2026.csv`;
+      a.download = `ChessKidoo_Coach_Payroll_Report_${PAYROLL_MONTHS[payrollMonth]}_${payrollYear}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1616,8 +2761,18 @@
     // SIGNATURE UPLOAD & SIGN-OFF LOGIC
     // ========================================================
     function handleSignatureFileUpload(event) {
+      if (getCurrentCycleLock()) {
+        alert(`Unlock ${formatCycle()} before changing the signature.`);
+        event.target.value = '';
+        return;
+      }
       const file = event.target.files[0];
       if (file) {
+        if (file.size > 512 * 1024) {
+          alert('Signature image must be 512KB or smaller to store safely in this browser.');
+          event.target.value = '';
+          return;
+        }
         const reader = new FileReader();
         reader.onload = function(e) {
           displaySignature(e.target.result);
@@ -1627,6 +2782,7 @@
     }
 
     function displaySignature(dataUrl) {
+      if (getCurrentCycleLock()) return;
       const img = document.getElementById('signatureImage');
       const badge = document.getElementById('signatureStatusBadge');
 
@@ -1635,6 +2791,7 @@
 
       badge.innerText = '✓ Certified by Secretary';
       badge.className = 'text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300';
+      if (typeof saveAllAppState === 'function') saveAllAppState();
     }
 
     function loadRanjithSignature() {
@@ -1644,6 +2801,10 @@
     }
 
     function clearSignature() {
+      if (getCurrentCycleLock()) {
+        alert(`Unlock ${formatCycle()} before clearing the signature.`);
+        return;
+      }
       const img = document.getElementById('signatureImage');
       const badge = document.getElementById('signatureStatusBadge');
 
@@ -1653,29 +2814,1099 @@
       badge.innerText = 'Awaiting Signature';
       badge.className = 'text-xs px-2.5 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800 border border-amber-200';
       document.getElementById('sigFileInput').value = '';
+      if (typeof saveAllAppState === 'function') saveAllAppState();
     }
 
-    function lockAndSignCycle() {
-      const signer = document.getElementById('signerName').value;
-      const title = document.getElementById('signerTitle').value;
+    async function lockAndSignCycle() {
+      const cycleKey = getCurrentCycleKey();
+      const currentLock = getCurrentCycleLock();
+      if (currentLock) {
+        if (!confirm(`Unlock payroll for ${formatCycle()}? This allows changes to the live payroll data; the certified snapshot will remain available for audit.`)) return;
+        payrollCycleLocks[cycleKey] = { ...currentLock, locked: false, unlockedAt: new Date().toISOString() };
+        renderPayrollLockState();
+        renderTable();
+        renderStaffTable();
+        saveAllAppState();
+        return;
+      }
 
+      const signer = document.getElementById('signerName').value.trim();
+      const title = document.getElementById('signerTitle').value.trim();
+      if (!signer || !title) {
+        alert('Enter the authorized signatory name and role before certifying payroll.');
+        return;
+      }
+      if (!confirm(`Certify and lock payroll for ${formatCycle()}? Changes will be disabled until this cycle is unlocked.`)) return;
+
+      signerProfileName = signer;
+      signerProfileTitle = title;
+
+      const snapshot = {
+        cycle: cycleKey,
+        coaches: JSON.parse(JSON.stringify(coachesData)),
+        staff: JSON.parse(JSON.stringify(staffData)),
+        signer,
+        title,
+        signature: document.getElementById('signatureImage').getAttribute('src') || '',
+        certifiedAt: new Date().toISOString()
+      };
+      try {
+        const payload = new TextEncoder().encode(JSON.stringify(snapshot));
+        const digest = await crypto.subtle.digest('SHA-256', payload);
+        snapshot.sha256 = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+      } catch (error) {
+        alert('This browser cannot create a SHA-256 certification seal. Open the site over HTTPS or localhost and try again.');
+        return;
+      }
+
+      snapshot.locked = true;
+      payrollCycleLocks[cycleKey] = snapshot;
       document.getElementById('previewSignerName').innerText = signer;
       document.getElementById('previewSignerTitle').innerText = title;
+      document.getElementById('kpiSignStatus').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> ${escapeHTML(signer)} (${escapeHTML(title)})`;
+      renderPayrollLockState();
+      renderTable();
+      renderStaffTable();
+      saveAllAppState();
+      alert(`Payroll for ${formatCycle()} is locked and certified by ${signer}. SHA-256: ${snapshot.sha256}`);
+    }
 
-      const badge = document.getElementById('signatureStatusBadge');
-      badge.innerText = '✓ Certified by Secretary & Locked';
-      badge.className = 'text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300';
+    // ========================================================
+    // NON-COACHING STAFF & TEAM PAYROLL (Developers, Editors, Marketing)
+    // ========================================================
+    let staffData = [
+      { id: 'CK-EMP-01', name: 'Naveen', department: 'Developer', role: 'Developer', empType: 'Full-Time', phone: '', baseSalary: 0, bonus: 0, deductions: 0, status: 'Pending' },
+      { id: 'CK-EMP-02', name: 'Shivam', department: 'Developer', role: 'Developer', empType: 'Full-Time', phone: '', baseSalary: 0, bonus: 0, deductions: 0, status: 'Pending' },
+      { id: 'CK-EMP-03', name: 'Thamarai Selvam', department: 'Developer', role: 'Developer', empType: 'Full-Time', phone: '', baseSalary: 0, bonus: 0, deductions: 0, status: 'Pending' },
+      { id: 'CK-EMP-04', name: 'Mohamad Rizan', department: 'Video Editor', role: 'Video Editor', empType: 'Full-Time', phone: '', baseSalary: 0, bonus: 0, deductions: 0, status: 'Pending' },
+      { id: 'CK-EMP-05', name: 'Mayur Prajapathi', department: 'Digital Marketing', role: 'Digital Marketing', empType: 'Full-Time', phone: '', baseSalary: 0, bonus: 0, deductions: 0, status: 'Pending' }
+    ];
+    let staffRosterVersion = 2;
 
-      const kpiStatus = document.getElementById('kpiSignStatus');
-      kpiStatus.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> ${signer} (${title})`;
+    function createDefaultStaffRoster() {
+      return [
+        { id: 'CK-EMP-01', name: 'Naveen', department: 'Developer', role: 'Developer', empType: 'Full-Time', phone: '', baseSalary: 0, bonus: 0, deductions: 0, status: 'Pending' },
+        { id: 'CK-EMP-02', name: 'Shivam', department: 'Developer', role: 'Developer', empType: 'Full-Time', phone: '', baseSalary: 0, bonus: 0, deductions: 0, status: 'Pending' },
+        { id: 'CK-EMP-03', name: 'Thamarai Selvam', department: 'Developer', role: 'Developer', empType: 'Full-Time', phone: '', baseSalary: 0, bonus: 0, deductions: 0, status: 'Pending' },
+        { id: 'CK-EMP-04', name: 'Mohamad Rizan', department: 'Video Editor', role: 'Video Editor', empType: 'Full-Time', phone: '', baseSalary: 0, bonus: 0, deductions: 0, status: 'Pending' },
+        { id: 'CK-EMP-05', name: 'Mayur Prajapathi', department: 'Digital Marketing', role: 'Digital Marketing', empType: 'Full-Time', phone: '', baseSalary: 0, bonus: 0, deductions: 0, status: 'Pending' }
+      ];
+    }
 
-      alert(`Official Success! Payroll for cycle November 2026 has been locked and certified by ${signer} (${title}).\n\nAll 16 coach calculations and payslips are officially validated.`);
+    function calculateStaffSalary(s) {
+      const base = s.baseSalary || 0;
+      const bonus = s.bonus || 0;
+      const deductions = s.deductions || 0;
+      const total = Math.max(0, base + bonus - deductions);
+      return { base, bonus, deductions, total };
+    }
+
+    function updateCombinedAcademyPayroll() {
+      const { coaches, staff } = getCyclePayrollData();
+      const coachSum = coaches.reduce((acc, c) => acc + calculateCoachSalary(c).total, 0);
+      const staffSum = staff.reduce((acc, s) => acc + calculateStaffSalary(s).total, 0);
+      const el = document.getElementById('combinedAcademyPayroll');
+      if (el) el.innerText = `₹${(coachSum + staffSum).toLocaleString('en-IN')}`;
+    }
+
+    function renderStaffTable() {
+      const cycleStaff = getCyclePayrollData().staff;
+      const cycleLocked = Boolean(getCurrentCycleLock());
+      const q = (document.getElementById('staffSearchInput')?.value || '').toLowerCase();
+      const deptFilter = document.getElementById('staffRoleFilter')?.value || 'ALL';
+      const statusFilter = document.getElementById('staffStatusFilter')?.value || 'ALL';
+      const tbody = document.getElementById('staffTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      let totalStaffPayroll = 0;
+      let displayed = 0;
+
+      cycleStaff.forEach(s => {
+        totalStaffPayroll += calculateStaffSalary(s).total;
+      });
+
+      cycleStaff.forEach((s, index) => {
+        const calc = calculateStaffSalary(s);
+        const matchQuery = s.name.toLowerCase().includes(q) || s.role.toLowerCase().includes(q) || s.department.toLowerCase().includes(q) || (s.phone || '').toLowerCase().includes(q);
+        const matchDept = deptFilter === 'ALL' || s.department === deptFilter;
+        const matchStatus = statusFilter === 'ALL' || s.status === statusFilter;
+
+        if (matchQuery && matchDept && matchStatus) {
+          displayed++;
+          const initials = s.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+          const deptColors = {
+            'Developer': 'bg-indigo-100 text-indigo-800 border-indigo-200',
+            'Video Editor': 'bg-purple-100 text-purple-800 border-purple-200',
+            'Digital Marketing': 'bg-pink-100 text-pink-800 border-pink-200',
+            'Design': 'bg-amber-100 text-amber-800 border-amber-200',
+            'Admin': 'bg-teal-100 text-teal-800 border-teal-200'
+          };
+          const deptClass = deptColors[s.department] || 'bg-slate-100 text-slate-700 border-slate-200';
+          let statusBadgeClass = 'bg-amber-100 text-amber-800 border-amber-200';
+          if (s.status === 'Paid') statusBadgeClass = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+          if (s.status === 'Approved') statusBadgeClass = 'bg-blue-100 text-blue-800 border-blue-200';
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50 transition';
+          tr.innerHTML = `
+            <td class="py-3 px-3 text-center text-xs font-mono text-slate-400">${index + 1}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-full bg-indigo-50 text-indigo-900 border border-indigo-200 font-bold flex items-center justify-center text-xs">${initials}</div>
+                <div>
+                  <div class="font-semibold text-slate-900 flex items-center gap-1.5 flex-wrap">
+                    ${s.name}
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-mono font-semibold border ${deptClass}">${s.department}</span>
+                  </div>
+                  <div class="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
+                    <span class="font-mono">${s.id}</span> • <span>${s.role}</span> • <span class="font-mono text-slate-600">${s.phone || '—'}</span>
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-4 text-center"><span class="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${s.empType}</span></td>
+            <td class="py-3 px-4 text-right font-mono font-semibold text-slate-800">₹${calc.base.toLocaleString('en-IN')}</td>
+            <td class="py-3 px-4 text-right font-mono text-xs">
+              ${calc.bonus > 0 ? `<div class="text-emerald-600 font-semibold">+₹${calc.bonus.toLocaleString('en-IN')}</div>` : ''}
+              ${calc.deductions > 0 ? `<div class="text-rose-600 font-semibold">-₹${calc.deductions.toLocaleString('en-IN')}</div>` : ''}
+              ${calc.bonus === 0 && calc.deductions === 0 ? `<span class="text-slate-400">₹0</span>` : ''}
+            </td>
+            <td class="py-3 px-4 text-right font-mono font-extrabold text-indigo-900 text-base">₹${calc.total.toLocaleString('en-IN')}</td>
+            <td class="py-3 px-4 text-center"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${statusBadgeClass}">${s.status}</span></td>
+            <td class="py-3 px-4 text-center space-x-1 whitespace-nowrap">
+              <button onclick="openStaffPayslipModal('${s.id}')" class="px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md transition">📄 Payslip</button>
+              <button onclick="openEditStaffModal('${s.id}')" ${cycleLocked ? 'disabled' : ''} class="px-2 py-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded transition disabled:opacity-40 disabled:cursor-not-allowed" title="${cycleLocked ? 'Unlock cycle to edit' : 'Edit employee'}">✏️ Edit</button>
+              <button onclick="promptDeleteStaff('${s.id}')" ${cycleLocked ? 'disabled' : ''} class="px-2 py-1 text-xs font-medium text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded transition disabled:opacity-40 disabled:cursor-not-allowed" title="${cycleLocked ? 'Unlock cycle to remove' : 'Remove employee'}">🗑️</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        }
+      });
+
+      document.getElementById('staffKpiTotalPayroll').innerText = `₹${totalStaffPayroll.toLocaleString('en-IN')}`;
+      document.getElementById('staffKpiCount').innerText = `${cycleStaff.length} Member${cycleStaff.length !== 1 ? 's' : ''}`;
+      document.getElementById('staffBadgeCount').innerText = `${cycleStaff.length} Team Members`;
+      document.getElementById('staffDisplayedCount').innerText = displayed;
+      document.getElementById('staffFooterTotal').innerText = `₹${totalStaffPayroll.toLocaleString('en-IN')}`;
+      updateCombinedAcademyPayroll();
+      saveAllAppState();
+    }
+
+    function resetStaffFilters() {
+      document.getElementById('staffSearchInput').value = '';
+      document.getElementById('staffRoleFilter').value = 'ALL';
+      document.getElementById('staffStatusFilter').value = 'ALL';
+      renderStaffTable();
+    }
+
+    function syncStaffRoleSuggestion() {
+      const dept = document.getElementById('staffModalDept').value;
+      const roleInput = document.getElementById('staffModalRole');
+      const map = {
+        'Developer': 'Full-Stack Web Developer',
+        'Video Editor': 'Video Editor & Reels Producer',
+        'Digital Marketing': 'Digital Marketing Specialist',
+        'Design': 'Graphic & UI Designer',
+        'Admin': 'Academic Coordinator'
+      };
+      if (!document.getElementById('editStaffId').value || !roleInput.value) {
+        roleInput.value = map[dept] || '';
+      }
+    }
+
+    function updateStaffModalCalculation() {
+      const base = parseFloat(document.getElementById('staffModalBase').value) || 0;
+      const bonus = parseFloat(document.getElementById('staffModalBonus').value) || 0;
+      const deductions = parseFloat(document.getElementById('staffModalDeductions').value) || 0;
+      const total = Math.max(0, base + bonus - deductions);
+      document.getElementById('staffModalFormulaText').innerText = `₹${base.toLocaleString('en-IN')} + ₹${bonus.toLocaleString('en-IN')} - ₹${deductions.toLocaleString('en-IN')}`;
+      document.getElementById('staffModalComputedTotal').innerText = `₹${total.toLocaleString('en-IN')}`;
+    }
+
+    function openAddStaffModal() {
+      if (!requireUnlockedPayrollCycle()) return;
+      document.getElementById('editStaffId').value = '';
+      document.getElementById('staffModalTitle').innerHTML = '<span>💼</span> Add Non-Coaching Staff / Employee';
+      document.getElementById('saveStaffBtn').innerText = 'Add Employee';
+      document.getElementById('staffModalName').value = '';
+      document.getElementById('staffModalPhone').value = '+91 ';
+      document.getElementById('staffModalDept').value = 'Developer';
+      document.getElementById('staffModalRole').value = 'Full-Stack Web Developer';
+      document.getElementById('staffModalEmpType').value = 'Full-Time';
+      document.getElementById('staffModalBase').value = 15000;
+      document.getElementById('staffModalBonus').value = 0;
+      document.getElementById('staffModalDeductions').value = 0;
+      document.getElementById('staffModalStatus').value = 'Pending';
+      updateStaffModalCalculation();
+      document.getElementById('staffModal').classList.remove('hidden');
+    }
+
+    function openEditStaffModal(id) {
+      if (!requireUnlockedPayrollCycle()) return;
+      const s = staffData.find(item => item.id === id);
+      if (!s) return;
+      document.getElementById('editStaffId').value = s.id;
+      document.getElementById('staffModalTitle').innerHTML = `<span>✏️</span> Edit Staff: ${s.name}`;
+      document.getElementById('saveStaffBtn').innerText = 'Save Changes';
+      document.getElementById('staffModalName').value = s.name;
+      document.getElementById('staffModalPhone').value = s.phone || '';
+      document.getElementById('staffModalDept').value = s.department || 'Developer';
+      document.getElementById('staffModalRole').value = s.role;
+      document.getElementById('staffModalEmpType').value = s.empType || 'Full-Time';
+      document.getElementById('staffModalBase').value = s.baseSalary ?? 0;
+      document.getElementById('staffModalBonus').value = s.bonus ?? 0;
+      document.getElementById('staffModalDeductions').value = s.deductions ?? 0;
+      document.getElementById('staffModalStatus').value = s.status || 'Pending';
+      updateStaffModalCalculation();
+      document.getElementById('staffModal').classList.remove('hidden');
+    }
+
+    function closeStaffModal() {
+      document.getElementById('staffModal').classList.add('hidden');
+    }
+
+    function clearStaffModalFields() {
+      if (!document.getElementById('editStaffId').value) {
+        document.getElementById('staffModalName').value = '';
+        document.getElementById('staffModalPhone').value = '';
+        document.getElementById('staffModalRole').value = '';
+      }
+      document.getElementById('staffModalBase').value = 0;
+      document.getElementById('staffModalBonus').value = 0;
+      document.getElementById('staffModalDeductions').value = 0;
+      document.getElementById('staffModalStatus').value = 'Pending';
+      updateStaffModalCalculation();
+    }
+
+    function handleStaffFormSubmit(e) {
+      e.preventDefault();
+      if (!requireUnlockedPayrollCycle()) return false;
+      const editId = document.getElementById('editStaffId').value;
+      const name = document.getElementById('staffModalName').value.trim();
+      const phone = document.getElementById('staffModalPhone').value.trim();
+      const department = document.getElementById('staffModalDept').value;
+      const role = document.getElementById('staffModalRole').value.trim();
+      const empType = document.getElementById('staffModalEmpType').value;
+      const baseSalary = parseFloat(document.getElementById('staffModalBase').value) || 0;
+      const bonus = parseFloat(document.getElementById('staffModalBonus').value) || 0;
+      const deductions = parseFloat(document.getElementById('staffModalDeductions').value) || 0;
+      const status = document.getElementById('staffModalStatus').value;
+
+      if (!name || !role) { alert('Employee Name and Role are required.'); return false; }
+
+      if (editId) {
+        const idx = staffData.findIndex(item => item.id === editId);
+        if (idx !== -1) {
+          staffData[idx] = { ...staffData[idx], name, phone, department, role, empType, baseSalary, bonus, deductions, status };
+        }
+      } else {
+        const nextNum = staffData.length + 1;
+        const newId = 'CK-EMP-' + String(nextNum).padStart(2, '0');
+        staffData.push({ id: newId, name, phone, department, role, empType, baseSalary, bonus, deductions, status });
+      }
+      closeStaffModal();
+      renderStaffTable();
+      return false;
+    }
+
+    function promptDeleteStaff(id) {
+      if (!requireUnlockedPayrollCycle()) return;
+      const s = staffData.find(item => item.id === id);
+      if (!s) return;
+      document.getElementById('deleteStaffTargetId').value = s.id;
+      document.getElementById('deleteStaffPromptText').innerText = `Remove "${s.name}" (${s.role}) from staff payroll?`;
+      document.getElementById('deleteStaffModal').classList.remove('hidden');
+    }
+
+    function confirmDeleteStaff() {
+      if (!requireUnlockedPayrollCycle()) return;
+      const id = document.getElementById('deleteStaffTargetId').value;
+      staffData = staffData.filter(item => item.id !== id);
+      document.getElementById('deleteStaffModal').classList.add('hidden');
+      renderStaffTable();
+    }
+
+    function promptClearAllStaff() {
+      document.getElementById('clearAllStaffModal').classList.remove('hidden');
+    }
+
+    function confirmClearAllStaff() {
+      if (!requireUnlockedPayrollCycle()) return;
+      staffData = staffData.map(s => ({ ...s, baseSalary: 0, bonus: 0, deductions: 0, status: 'Pending' }));
+      document.getElementById('clearAllStaffModal').classList.add('hidden');
+      renderStaffTable();
+    }
+
+    function exportStaffCSV() {
+      const { staff } = getCyclePayrollData();
+      const signer = getCurrentSignerLabel();
+      let csv = 'S.No,Employee ID,Name,Department,Role,Employment Type,Mobile,Base Salary,Bonus,Deductions,Net Salary,Status,Authorized Signatory\n';
+      staff.forEach((s, idx) => {
+        const calc = calculateStaffSalary(s);
+        csv += `${idx + 1},${s.id},"${s.name}","${s.department}","${s.role}","${s.empType}","${s.phone || ''}",${calc.base},${calc.bonus},${calc.deductions},${calc.total},"${s.status}","${signer}"\n`;
+      });
+      downloadBlobCSV(csv, `ChessKidoo_NonCoaching_Staff_Payroll_${PAYROLL_MONTHS[payrollMonth]}_${payrollYear}.csv`);
+    }
+
+    // ========================================================
+    // SCHEDULE MANAGER & MONTHLY INDIVIDUAL COACH SCHEDULE
+    // ========================================================
+    const DAYS_ORDER = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+    const JS_DAY_TO_CODE = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
+    let scheduleData = [
+      { id: 'SCH-01', coachId: 'CK-12', batchName: 'ARIVUSELVAM BATCH 1', batchType: 'Group', days: ['MON', 'WED'], startTime: '19:00', endTime: '20:00', students: 'ARNIA, SADHUVIK, YUGAN', color: 'orange' },
+      { id: 'SCH-02', coachId: 'CK-12', batchName: 'ARIVUSELVAM BATCH 2', batchType: 'Group', days: ['MON', 'WED'], startTime: '20:00', endTime: '21:00', students: 'ANSH, ARJUN, YOGESH', color: 'orange' },
+      { id: 'SCH-03', coachId: 'CK-12', batchName: 'ARIVUSELVAM BATCH 3', batchType: '1-on-1', days: ['TUE', 'THU'], startTime: '19:00', endTime: '20:00', students: 'ANUSH, MONISH, MURUGAN', color: 'orange' },
+      { id: 'SCH-04', coachId: 'CK-09', batchName: 'Ayush Batch 1', batchType: 'Group', days: ['SAT', 'SUN'], startTime: '18:00', endTime: '19:00', students: 'Hrishivraj Choudhary, Vaidik Mishra', color: 'slate' },
+      { id: 'SCH-05', coachId: 'CK-05', batchName: 'GAYATHRI (Krishya 1 to 1)', batchType: '1-on-1', days: ['TUE', 'THU'], startTime: '18:30', endTime: '19:30', students: 'Krishya Boopathi', color: 'slate' },
+      { id: 'SCH-06', coachId: 'CK-01', batchName: 'GYAN SURYA BATCH 1', batchType: 'Group', days: ['TUE', 'FRI'], startTime: '19:00', endTime: '20:00', students: 'ANUSHKA, ARJUNAN', color: 'slate' },
+      { id: 'SCH-07', coachId: 'CK-01', batchName: 'GYAN SURYA BATCH 2', batchType: '1-on-1', days: ['WED', 'THU'], startTime: '17:30', endTime: '18:30', students: 'Ritesh', color: 'slate' },
+      { id: 'SCH-08', coachId: 'CK-01', batchName: 'GYAN SURYA BATCH 3', batchType: 'Group', days: ['SAT', 'SUN'], startTime: '19:00', endTime: '20:00', students: 'Rathan', color: 'slate' },
+      { id: 'SCH-11', coachId: 'CK-11', batchName: 'RANJITH BATCH 3', batchType: 'Group', days: ['WED', 'FRI'], startTime: '14:45', endTime: '15:45', students: 'SAKTHI, SATHYA, SANKARALINGAM', color: 'emerald' },
+      { id: 'SCH-12', coachId: 'CK-11', batchName: 'RANJITH ELITE 1-1', batchType: '1-on-1', days: ['SAT'], startTime: '16:00', endTime: '17:00', students: 'Tournament Prep', color: 'emerald' },
+      { id: 'SCH-15', coachId: 'CK-10', batchName: 'Punidhan 1-1', batchType: '1-on-1', days: ['FRI', 'SAT'], startTime: '20:15', endTime: '21:15', students: 'Punidhan J', color: 'slate' },
+      { id: 'SCH-16', coachId: 'CK-08', batchName: 'YOGESH INTERMEDIATE A', batchType: 'Group', days: ['MON', 'THU'], startTime: '18:00', endTime: '19:00', students: 'Intermediate Roster', color: 'orange' }
+    ];
+    let monthlyScheduleData = [];
+    let skippedScheduleOccurrences = [];
+
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function parseTimeToMinutes(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return 0;
+      const [h, m] = hhmm.split(':').map(Number);
+      return (h * 60) + (m || 0);
+    }
+
+    function formatTime12h(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return hhmm || '';
+      const [hRaw, m] = hhmm.split(':').map(Number);
+      const ampm = hRaw >= 12 ? 'PM' : 'AM';
+      const h = hRaw % 12 || 12;
+      return `${h}:${String(m || 0).padStart(2, '0')} ${ampm}`;
+    }
+
+    function startScheduleDrag(event, slotId, coachId, day) {
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', JSON.stringify({ slotId, coachId, day }));
+    }
+
+    function allowScheduleDrop(event) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+    }
+
+    function dropScheduleCard(event, targetCoachId, targetDay, targetSlotId = '') {
+      event.preventDefault();
+      event.stopPropagation();
+      let payload;
+      try {
+        payload = JSON.parse(event.dataTransfer.getData('text/plain'));
+      } catch (error) {
+        return;
+      }
+
+      const dragged = scheduleData.find(slot => slot.id === payload.slotId);
+      if (!dragged) return;
+
+      if (targetSlotId && targetSlotId !== dragged.id && payload.coachId === targetCoachId && payload.day === targetDay) {
+        const target = scheduleData.find(slot => slot.id === targetSlotId);
+        if (target) {
+          const duration = Math.max(15, parseTimeToMinutes(dragged.endTime) - parseTimeToMinutes(dragged.startTime));
+          const targetStart = parseTimeToMinutes(target.startTime);
+          const targetEnd = parseTimeToMinutes(target.endTime);
+          const placeBefore = event.clientY < event.currentTarget.getBoundingClientRect().top + event.currentTarget.offsetHeight / 2;
+          let start = placeBefore ? targetStart - duration - 5 : targetEnd + 5;
+          start = Math.max(0, Math.min(start, 1439 - duration));
+          dragged.startTime = `${String(Math.floor(start / 60)).padStart(2, '0')}:${String(start % 60).padStart(2, '0')}`;
+          const end = start + duration;
+          dragged.endTime = `${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`;
+        }
+      } else {
+        const nextDays = dragged.days.filter(day => day !== payload.day);
+        if (!nextDays.includes(targetDay)) nextDays.push(targetDay);
+        dragged.days = DAYS_ORDER.filter(day => nextDays.includes(day));
+        dragged.coachId = targetCoachId;
+      }
+
+      renderScheduleMatrix();
+      renderMonthlySchedule();
+    }
+
+    function getScheduleCardClasses(color) {
+      if (color === 'orange') return 'bg-orange-600/95 hover:bg-orange-500 text-white border-orange-400/50';
+      if (color === 'emerald') return 'bg-emerald-600/95 hover:bg-emerald-500 text-white border-emerald-400/50';
+      if (color === 'blue') return 'bg-indigo-600/95 hover:bg-indigo-500 text-white border-indigo-400/50';
+      return 'bg-[#3B4963] hover:bg-[#495A7A] text-slate-100 border-slate-500/40';
+    }
+
+    function populateScheduleCoachDropdowns() {
+      const ids = ['scheduleCoachFilter', 'schedModalCoach', 'monthlyCoachSelect'];
+      ids.forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const prevVal = sel.value;
+        sel.innerHTML = id === 'scheduleCoachFilter' ? '<option value="ALL">All Coaches</option>' : '';
+        coachesData.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = `${c.name} (${c.role})`;
+          sel.appendChild(opt);
+        });
+        if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
+          sel.value = prevVal;
+        }
+      });
+    }
+
+    function switchScheduleTab(tab) {
+      const matrixPanel = document.getElementById('masterMatrixPanel');
+      const monthlyPanel = document.getElementById('monthlySchedulePanel');
+      const btnMatrix = document.getElementById('tabBtnMatrix');
+      const btnMonthly = document.getElementById('tabBtnMonthly');
+
+      if (tab === 'monthly') {
+        matrixPanel.classList.add('hidden');
+        monthlyPanel.classList.remove('hidden');
+        btnMonthly.className = 'px-4 py-2 text-xs sm:text-sm font-bold rounded-lg bg-navy-900 text-white shadow-sm transition';
+        btnMatrix.className = 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-700 hover:text-slate-900 transition';
+        renderMonthlySchedule();
+      } else {
+        monthlyPanel.classList.add('hidden');
+        matrixPanel.classList.remove('hidden');
+        btnMatrix.className = 'px-4 py-2 text-xs sm:text-sm font-bold rounded-lg bg-navy-900 text-white shadow-sm transition';
+        btnMonthly.className = 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-700 hover:text-slate-900 transition';
+        renderScheduleMatrix();
+      }
+    }
+
+    function jumpToCoachMonthlySchedule(coachId) {
+      populateScheduleCoachDropdowns();
+      const sel = document.getElementById('monthlyCoachSelect');
+      if (sel) sel.value = coachId;
+      switchScheduleTab('monthly');
+      document.getElementById('schedule-manager-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function buildMatrixRowsHTML(isPrintPreview = false) {
+      const q = isPrintPreview ? '' : (document.getElementById('scheduleSearchInput')?.value || '').toLowerCase();
+      const coachFilter = isPrintPreview ? 'ALL' : (document.getElementById('scheduleCoachFilter')?.value || 'ALL');
+      const typeFilter = isPrintPreview ? 'ALL' : (document.getElementById('scheduleTypeFilter')?.value || 'ALL');
+
+      const sortedCoaches = [...coachesData].sort((a, b) => a.name.localeCompare(b.name));
+      let html = '';
+
+      sortedCoaches.forEach(c => {
+        if (coachFilter !== 'ALL' && c.id !== coachFilter) return;
+
+        const coachSlots = scheduleData.filter(s => {
+          if (s.coachId !== c.id) return false;
+          if (typeFilter !== 'ALL' && s.batchType !== typeFilter) return false;
+          if (q) {
+            const hay = `${c.name} ${s.batchName} ${s.students || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (q && coachSlots.length === 0 && !c.name.toLowerCase().includes(q)) return;
+
+        let cellsHtml = '';
+        DAYS_ORDER.forEach(day => {
+          const daySlots = coachSlots
+            .filter(s => s.days.includes(day))
+            .sort((a, b) => parseTimeToMinutes(a.startTime) - parseTimeToMinutes(b.startTime));
+
+          const cardsHtml = daySlots.length > 0
+            ? daySlots.map(slot => `
+              <div ${isPrintPreview ? '' : `draggable="true" ondragstart="startScheduleDrag(event, '${slot.id}', '${c.id}', '${day}')" ondragover="allowScheduleDrop(event)" ondrop="dropScheduleCard(event, '${c.id}', '${day}', '${slot.id}')"`} onclick="${isPrintPreview ? '' : `openEditScheduleModal('${slot.id}')`}" class="rounded-md p-2 border ${isPrintPreview ? '' : 'cursor-grab active:cursor-grabbing'} transition shadow-xs mb-1.5 last:mb-0 text-left ${getScheduleCardClasses(slot.color)}" title="${isPrintPreview ? '' : 'Drag to move this weekday or change its position; click to edit'}">
+                <div class="font-bold text-[11px] leading-tight flex items-center justify-between gap-1">
+                  <span class="truncate">${escapeHTML(slot.batchName)}</span>
+                  ${slot.batchType === '1-on-1' ? '<span class="text-[9px] px-1 rounded bg-black/25 font-mono shrink-0">1-1</span>' : ''}
+                </div>
+                <div class="text-[10px] opacity-90 font-mono mt-0.5">${formatTime12h(slot.startTime)} - ${formatTime12h(slot.endTime)}</div>
+                ${slot.students ? `<div class="text-[9px] opacity-80 italic mt-0.5 truncate">${escapeHTML(slot.students)}</div>` : ''}
+              </div>
+            `).join('')
+            : `<div class="text-center text-slate-700 font-mono py-3">—</div>`;
+
+          const dropAttrs = isPrintPreview ? '' : `ondragover="allowScheduleDrop(event)" ondrop="dropScheduleCard(event, '${c.id}', '${day}')"`;
+          cellsHtml += `<td ${dropAttrs} class="p-1.5 align-top border-r border-slate-800/80 last:border-r-0 min-w-[130px] min-h-20">${cardsHtml}</td>`;
+        });
+
+        const isHead = c.role.includes('Head');
+        html += `
+          <tr class="hover:bg-[#111827]/70 transition">
+            <td class="py-3 px-3.5 align-top border-r border-slate-800 ${isPrintPreview ? '' : 'sticky left-0 bg-[#0B0F19] z-10'}">
+              <div class="font-bold text-slate-100 uppercase text-xs flex items-center gap-1.5">
+                ${isHead ? '<span class="w-1.5 h-4 rounded-full bg-emerald-400 inline-block"></span>' : ''}
+                <span>${escapeHTML(c.name)}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${escapeHTML(c.role)}</div>
+              ${isPrintPreview ? '' : `
+                <div class="flex items-center gap-1.5 mt-2">
+                  <button onclick="openAddScheduleModal('${c.id}')" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">+ Slot</button>
+                  <button onclick="jumpToCoachMonthlySchedule('${c.id}')" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700">📅 Monthly</button>
+                </div>
+              `}
+            </td>
+            ${cellsHtml}
+          </tr>
+        `;
+      });
+
+      if (!html) {
+        html = `<tr><td colspan="8" class="py-10 text-center text-slate-400 text-sm">No schedule slots found. Click <strong>➕ Add Batch Schedule</strong> to create batch timings.</td></tr>`;
+      }
+      return html;
+    }
+
+    function renderScheduleMatrix() {
+      const tbody = document.getElementById('scheduleMatrixBody');
+      if (tbody) tbody.innerHTML = buildMatrixRowsHTML(false);
+      const badge = document.getElementById('scheduleTotalSlotsBadge');
+      if (badge) badge.innerText = `${scheduleData.length} Active Slots`;
+      saveAllAppState();
+    }
+
+    function openMatrixPreviewModal() {
+      document.getElementById('fullMatrixPreviewBody').innerHTML = buildMatrixRowsHTML(true);
+      document.getElementById('matrixPreviewModal').classList.remove('hidden');
+    }
+
+    function closeMatrixPreviewModal() {
+      document.getElementById('matrixPreviewModal').classList.add('hidden');
+    }
+
+    function openAddScheduleModal(presetCoachId = '') {
+      populateScheduleCoachDropdowns();
+      document.getElementById('editScheduleId').value = '';
+      document.getElementById('scheduleModalTitle').innerHTML = '<span>🗓️</span> Add Batch Schedule Slot';
+      document.getElementById('schedDeleteBtn').classList.add('hidden');
+      if (presetCoachId) document.getElementById('schedModalCoach').value = presetCoachId;
+      document.getElementById('schedModalBatchName').value = '';
+      document.getElementById('schedModalType').value = 'Group';
+      document.getElementById('schedModalStart').value = '18:00';
+      document.getElementById('schedModalEnd').value = '19:00';
+      document.getElementById('schedModalStudents').value = '';
+      document.getElementById('schedModalColor').value = 'orange';
+      document.querySelectorAll('input[name="schedDays"]').forEach(cb => {
+        cb.checked = (cb.value === 'MON' || cb.value === 'WED');
+      });
+      document.getElementById('scheduleModal').classList.remove('hidden');
+    }
+
+    function openEditScheduleModal(slotId) {
+      const slot = scheduleData.find(s => s.id === slotId);
+      if (!slot) return;
+      populateScheduleCoachDropdowns();
+      document.getElementById('editScheduleId').value = slot.id;
+      document.getElementById('scheduleModalTitle').textContent = `Edit Batch Schedule: ${slot.batchName}`;
+      document.getElementById('schedDeleteBtn').classList.remove('hidden');
+      document.getElementById('schedModalCoach').value = slot.coachId;
+      document.getElementById('schedModalBatchName').value = slot.batchName;
+      document.getElementById('schedModalType').value = slot.batchType || 'Group';
+      document.getElementById('schedModalStart').value = slot.startTime;
+      document.getElementById('schedModalEnd').value = slot.endTime;
+      document.getElementById('schedModalStudents').value = slot.students || '';
+      document.getElementById('schedModalColor').value = slot.color || 'slate';
+      document.querySelectorAll('input[name="schedDays"]').forEach(cb => {
+        cb.checked = slot.days.includes(cb.value);
+      });
+      document.getElementById('scheduleModal').classList.remove('hidden');
+    }
+
+    function closeScheduleModal() {
+      document.getElementById('scheduleModal').classList.add('hidden');
+    }
+
+    function handleScheduleFormSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editScheduleId').value;
+      const coachId = document.getElementById('schedModalCoach').value;
+      const batchName = document.getElementById('schedModalBatchName').value.trim();
+      const batchType = document.getElementById('schedModalType').value;
+      const startTime = document.getElementById('schedModalStart').value;
+      const endTime = document.getElementById('schedModalEnd').value;
+      const students = document.getElementById('schedModalStudents').value.trim();
+      const color = document.getElementById('schedModalColor').value;
+      const days = Array.from(document.querySelectorAll('input[name="schedDays"]:checked')).map(cb => cb.value);
+
+      if (!batchName) { alert('Please enter a Batch Name.'); return false; }
+      if (days.length === 0) { alert('Please select at least one day of the week.'); return false; }
+      if (parseTimeToMinutes(endTime) <= parseTimeToMinutes(startTime)) { alert('The end time must be later than the start time.'); return false; }
+
+      if (editId) {
+        const idx = scheduleData.findIndex(s => s.id === editId);
+        if (idx !== -1) {
+          scheduleData[idx] = { ...scheduleData[idx], coachId, batchName, batchType, days, startTime, endTime, students, color };
+        }
+      } else {
+        const newId = 'SCH-' + Date.now().toString().slice(-5);
+        scheduleData.push({ id: newId, coachId, batchName, batchType, days, startTime, endTime, students, color });
+      }
+
+      closeScheduleModal();
+      renderScheduleMatrix();
+      renderMonthlySchedule();
+      return false;
+    }
+
+    function deleteCurrentScheduleSlot() {
+      const editId = document.getElementById('editScheduleId').value;
+      if (!editId) return;
+      scheduleData = scheduleData.filter(s => s.id !== editId);
+      skippedScheduleOccurrences = skippedScheduleOccurrences.filter(key => !key.startsWith(`${editId}|`));
+      closeScheduleModal();
+      renderScheduleMatrix();
+      renderMonthlySchedule();
+    }
+
+    function promptClearSchedule() {
+      document.getElementById('clearScheduleModal').classList.remove('hidden');
+    }
+
+    function confirmClearSchedule() {
+      scheduleData = [];
+      monthlyScheduleData = [];
+      skippedScheduleOccurrences = [];
+      document.getElementById('clearScheduleModal').classList.add('hidden');
+      renderScheduleMatrix();
+      renderMonthlySchedule();
+    }
+
+    function exportScheduleCSV() {
+      let csv = 'Slot ID,Coach,Role,Batch Name,Batch Type,Days,Start Time,End Time,Students\n';
+      scheduleData.forEach(s => {
+        const coach = coachesData.find(c => c.id === s.coachId);
+        csv += `${s.id},"${coach ? coach.name : s.coachId}","${coach ? coach.role : ''}","${s.batchName}","${s.batchType}","${s.days.join(' / ')}",${formatTime12h(s.startTime)},${formatTime12h(s.endTime)},"${s.students || ''}"\n`;
+      });
+      downloadBlobCSV(csv, 'ChessKidoo_Coach_Master_Schedule.csv');
+    }
+
+    // ========================================================
+    // INDIVIDUAL COACH MONTHLY SCHEDULE GENERATOR
+    // ========================================================
+    function handleQuickMonthlyBatchAdd(e) {
+      e.preventDefault();
+      const coachId = document.getElementById('monthlyCoachSelect').value;
+      const batchName = document.getElementById('quickBatchName').value.trim();
+      const batchType = document.getElementById('quickBatchType').value;
+      const startTime = document.getElementById('quickStartTime').value;
+      const endTime = document.getElementById('quickEndTime').value;
+      const students = document.getElementById('quickStudents').value.trim();
+      const days = Array.from(document.querySelectorAll('input[name="quickDays"]:checked')).map(cb => cb.value);
+
+      if (!coachId || !batchName) { alert('Select a coach and enter a batch name.'); return false; }
+      if (days.length === 0) { alert('Select at least one day (Mon–Sun).'); return false; }
+      if (parseTimeToMinutes(endTime) <= parseTimeToMinutes(startTime)) { alert('The end time must be later than the start time.'); return false; }
+
+      const newId = 'SCH-' + Date.now().toString().slice(-5);
+      const color = batchType === '1-on-1' ? 'slate' : 'orange';
+      scheduleData.push({ id: newId, coachId, batchName, batchType, days, startTime, endTime, students, color });
+
+      document.getElementById('quickBatchName').value = '';
+      document.getElementById('quickStudents').value = '';
+      renderScheduleMatrix();
+      renderMonthlySchedule();
+      return false;
+    }
+
+    function updateMonthlySessionDateBounds() {
+      const dateInput = document.getElementById('monthlySessionDate');
+      if (!dateInput) return;
+      const month = parseInt(document.getElementById('monthlyMonthSelect').value);
+      const year = parseInt(document.getElementById('monthlyYearSelect').value);
+      const monthValue = `${year}-${String(month + 1).padStart(2, '0')}`;
+      dateInput.min = `${monthValue}-01`;
+      dateInput.max = `${monthValue}-${String(new Date(year, month + 1, 0).getDate()).padStart(2, '0')}`;
+      if (!document.getElementById('monthlySessionEditId').value && !dateInput.value.startsWith(`${monthValue}-`)) {
+        dateInput.value = dateInput.min;
+      }
+    }
+
+    function resetMonthlySessionForm() {
+      document.getElementById('monthlySessionEditId').value = '';
+      document.getElementById('monthlySessionFormTitle').innerText = 'Add a date-specific session';
+      document.getElementById('monthlySessionSubmit').innerText = 'Add Session';
+      document.getElementById('monthlySessionCancelEdit').classList.add('hidden');
+      document.getElementById('monthlySessionName').value = '';
+      document.getElementById('monthlySessionStudents').value = '';
+      document.getElementById('monthlySessionStart').value = '18:00';
+      document.getElementById('monthlySessionEnd').value = '19:00';
+      document.getElementById('monthlySessionType').value = 'Group';
+      updateMonthlySessionDateBounds();
+    }
+
+    function handleMonthlySessionSubmit(event) {
+      event.preventDefault();
+      const editId = document.getElementById('monthlySessionEditId').value;
+      const date = document.getElementById('monthlySessionDate').value;
+      const startTime = document.getElementById('monthlySessionStart').value;
+      const endTime = document.getElementById('monthlySessionEnd').value;
+      const coachId = document.getElementById('monthlyCoachSelect').value;
+      const monthPrefix = `${document.getElementById('monthlyYearSelect').value}-${String(parseInt(document.getElementById('monthlyMonthSelect').value) + 1).padStart(2, '0')}-`;
+
+      if (!coachId || !date.startsWith(monthPrefix)) {
+        alert('Choose a session date within the selected schedule month.');
+        return false;
+      }
+      if (parseTimeToMinutes(endTime) <= parseTimeToMinutes(startTime)) {
+        alert('The end time must be later than the start time.');
+        return false;
+      }
+
+      const session = {
+        id: editId || `MS-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        coachId,
+        date,
+        batchName: document.getElementById('monthlySessionName').value.trim(),
+        batchType: document.getElementById('monthlySessionType').value,
+        startTime,
+        endTime,
+        students: document.getElementById('monthlySessionStudents').value.trim(),
+        color: document.getElementById('monthlySessionType').value === '1-on-1' ? 'blue' : 'orange'
+      };
+      if (!session.batchName) return false;
+
+      const index = monthlyScheduleData.findIndex(item => item.id === editId);
+      if (index >= 0) monthlyScheduleData[index] = session;
+      else monthlyScheduleData.push(session);
+
+      resetMonthlySessionForm();
+      renderMonthlySchedule();
+      saveAllAppState();
+      return false;
+    }
+
+    function editMonthlySession(sessionId) {
+      const session = monthlyScheduleData.find(item => item.id === sessionId);
+      if (!session) return;
+      document.getElementById('monthlyCoachSelect').value = session.coachId;
+      document.getElementById('monthlySessionEditId').value = session.id;
+      document.getElementById('monthlySessionDate').value = session.date;
+      document.getElementById('monthlySessionName').value = session.batchName;
+      document.getElementById('monthlySessionType').value = session.batchType;
+      document.getElementById('monthlySessionStart').value = session.startTime;
+      document.getElementById('monthlySessionEnd').value = session.endTime;
+      document.getElementById('monthlySessionStudents').value = session.students || '';
+      document.getElementById('monthlySessionFormTitle').innerText = 'Edit date-specific session';
+      document.getElementById('monthlySessionSubmit').innerText = 'Save Changes';
+      document.getElementById('monthlySessionCancelEdit').classList.remove('hidden');
+      renderMonthlySchedule();
+      document.getElementById('monthlySessionName').focus();
+    }
+
+    function deleteMonthlySession(sessionId) {
+      const session = monthlyScheduleData.find(item => item.id === sessionId);
+      if (!session || !confirm(`Delete the one-time session "${session.batchName}"?`)) return;
+      monthlyScheduleData = monthlyScheduleData.filter(item => item.id !== sessionId);
+      if (document.getElementById('monthlySessionEditId').value === sessionId) resetMonthlySessionForm();
+      renderMonthlySchedule();
+      saveAllAppState();
+    }
+
+    function toggleRecurringOccurrence(occurrenceKey) {
+      if (skippedScheduleOccurrences.includes(occurrenceKey)) {
+        skippedScheduleOccurrences = skippedScheduleOccurrences.filter(key => key !== occurrenceKey);
+      } else {
+        skippedScheduleOccurrences.push(occurrenceKey);
+      }
+      renderMonthlySchedule();
+      saveAllAppState();
+    }
+
+    function getMonthlySessionsForCoach(coachId, month, year) {
+      const coachSlots = scheduleData.filter(s => s.coachId === coachId);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const sessions = [];
+
+      for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+        const dt = new Date(year, month, dayNum);
+        const dayCode = JS_DAY_TO_CODE[dt.getDay()];
+        const dateIso = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+        const matchingSlots = coachSlots
+          .filter(s => s.days.includes(dayCode))
+          .sort((a, b) => parseTimeToMinutes(a.startTime) - parseTimeToMinutes(b.startTime));
+
+        matchingSlots.forEach(slot => {
+          const mins = Math.max(0, parseTimeToMinutes(slot.endTime) - parseTimeToMinutes(slot.startTime));
+          sessions.push({
+            dayNum,
+            dateStr: `${pad(dayNum)}/${pad(month + 1)}/${year}`,
+            dateIso,
+            dayCode,
+            slot,
+            isRecurring: true,
+            occurrenceKey: `${slot.id}|${dateIso}`,
+            isCancelled: skippedScheduleOccurrences.includes(`${slot.id}|${dateIso}`),
+            durationHours: mins / 60
+          });
+        });
+      }
+      monthlyScheduleData.filter(item => {
+        const [itemYear, itemMonth] = item.date.split('-').map(Number);
+        return item.coachId === coachId && itemYear === year && itemMonth === month + 1;
+      }).forEach(item => {
+        const [itemYear, itemMonth, dayNum] = item.date.split('-').map(Number);
+        const dt = new Date(itemYear, itemMonth - 1, dayNum);
+        const slot = { ...item };
+        sessions.push({
+          dayNum,
+          dateStr: `${pad(dayNum)}/${pad(itemMonth)}/${itemYear}`,
+          dateIso: item.date,
+          dayCode: JS_DAY_TO_CODE[dt.getDay()],
+          slot,
+          isRecurring: false,
+          durationHours: Math.max(0, parseTimeToMinutes(item.endTime) - parseTimeToMinutes(item.startTime)) / 60
+        });
+      });
+      sessions.sort((a, b) => a.dateIso.localeCompare(b.dateIso) || parseTimeToMinutes(a.slot.startTime) - parseTimeToMinutes(b.slot.startTime));
+      return { coachSlots, sessions, daysInMonth };
+    }
+
+    function renderMonthlySchedule() {
+      const sel = document.getElementById('monthlyCoachSelect');
+      if (!sel || !sel.value) return;
+      const coachId = sel.value;
+      const month = parseInt(document.getElementById('monthlyMonthSelect').value);
+      const year = parseInt(document.getElementById('monthlyYearSelect').value);
+      const coach = coachesData.find(c => c.id === coachId);
+      if (!coach) return;
+
+      const { coachSlots, sessions, daysInMonth } = getMonthlySessionsForCoach(coachId, month, year);
+      const monthName = PAYROLL_MONTHS[month];
+      updateMonthlySessionDateBounds();
+
+      document.getElementById('monthlyActiveCoachLabel').innerText = coach.name;
+      document.getElementById('monthlyReportTitle').innerText = `${coach.name} — ${monthName} ${year}`;
+      document.getElementById('monthlyReportSubtitle').innerText = `${coach.role} (${coach.division} Division) • ${coach.phone || '—'} • Authorized by Ranjith (Secretary of Chesskidoo)`;
+
+      // Render active batch rules pills
+      const rulesDiv = document.getElementById('monthlyBatchRulesList');
+      if (coachSlots.length === 0) {
+        rulesDiv.innerHTML = '<span class="text-xs text-slate-400 italic">No weekly batches scheduled for this coach yet. Use the form above to add days & timings.</span>';
+      } else {
+        rulesDiv.innerHTML = coachSlots.map(s => `
+          <div class="inline-flex items-center gap-2 bg-slate-100 border border-slate-300 rounded-lg px-3 py-1.5 text-xs">
+            <span class="font-bold text-slate-800">${escapeHTML(s.batchName)}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded ${s.batchType === '1-on-1' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'} font-semibold">${s.batchType}</span>
+            <span class="font-mono text-slate-600">${escapeHTML(s.days.join(', '))} • ${formatTime12h(s.startTime)}–${formatTime12h(s.endTime)}</span>
+            <button onclick="openEditScheduleModal('${s.id}')" class="text-indigo-600 hover:text-indigo-800 font-semibold ml-1">✏️ Edit</button>
+          </div>
+        `).join('');
+      }
+
+      // Compute monthly stats
+      const activeSessions = sessions.filter(x => !x.isCancelled);
+      const oneOnOneCount = activeSessions.filter(x => x.slot.batchType === '1-on-1').length;
+      const groupCount = activeSessions.filter(x => x.slot.batchType !== '1-on-1').length;
+      const totalHours = activeSessions.reduce((acc, x) => acc + x.durationHours, 0);
+
+      document.getElementById('monthlyStatClasses').innerText = activeSessions.length;
+      document.getElementById('monthlyStatMix').innerText = `${oneOnOneCount} / ${groupCount}`;
+      document.getElementById('monthlyStatHours').innerText = `${totalHours % 1 === 0 ? totalHours : totalHours.toFixed(1)}h`;
+
+      // Render Mon-Sun Monthly Calendar Grid
+      const grid = document.getElementById('monthlyCalendarGrid');
+      const firstJsDay = new Date(year, month, 1).getDay(); // 0=Sun..6=Sat
+      const mondayStartOffset = (firstJsDay + 6) % 7; // Mon=0..Sun=6
+      const totalCells = Math.ceil((mondayStartOffset + daysInMonth) / 7) * 7;
+
+      let cellsHtml = '';
+      for (let i = 0; i < totalCells; i++) {
+        const dayNum = i - mondayStartOffset + 1;
+        if (dayNum < 1 || dayNum > daysInMonth) {
+          cellsHtml += `<div class="min-h-[96px] bg-slate-50/70 border-r border-t border-slate-200 p-2"></div>`;
+        } else {
+          const daySessions = sessions.filter(x => x.dayNum === dayNum);
+          const badgesHtml = daySessions.map(x => `
+            <div ${x.isRecurring ? '' : `onclick="editMonthlySession('${x.slot.id}')"`} class="rounded px-1.5 py-1 text-[10px] leading-tight ${x.isRecurring ? '' : 'cursor-pointer'} border mb-1 ${x.isCancelled ? 'bg-slate-100 border-slate-300 text-slate-500 line-through' : x.slot.batchType === '1-on-1' ? 'bg-blue-50 border-blue-200 text-blue-900' : 'bg-amber-50 border-amber-200 text-amber-900'}">
+              <div class="font-bold truncate">${escapeHTML(x.slot.batchName)}${x.isCancelled ? ' • Cancelled' : ''}${x.isRecurring ? '' : ' • Extra'}</div>
+              <div class="font-mono text-[9px]">${formatTime12h(x.slot.startTime)}–${formatTime12h(x.slot.endTime)}</div>
+            </div>
+          `).join('');
+
+          cellsHtml += `
+            <div class="min-h-[96px] bg-white border-r border-t border-slate-200 p-1.5 flex flex-col">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold font-mono ${daySessions.length > 0 ? 'text-navy-900 bg-emerald-100 px-1.5 rounded' : 'text-slate-400'}">${dayNum}</span>
+                ${daySessions.length > 0 ? `<span class="text-[9px] font-mono text-slate-400">${daySessions.filter(session => !session.isCancelled).length}${daySessions.some(session => session.isCancelled) ? ` / ${daySessions.length}` : ''} cls</span>` : ''}
+              </div>
+              <div class="space-y-0.5 overflow-hidden">${badgesHtml}</div>
+            </div>
+          `;
+        }
+      }
+      grid.innerHTML = cellsHtml;
+
+      // Render detailed monthly session log table
+      const tbody = document.getElementById('monthlySessionTableBody');
+      if (sessions.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400 italic">No sessions scheduled for ${escapeHTML(coach.name)} in ${monthName} ${year}.</td></tr>`;
+      } else {
+        tbody.innerHTML = sessions.map((x, idx) => `
+          <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'} ${x.isCancelled ? 'text-slate-400' : ''}">
+            <td class="py-2 px-3 font-mono text-slate-400">${idx + 1}</td>
+            <td class="py-2 px-3 font-mono font-semibold text-slate-800">${x.dateStr}</td>
+            <td class="py-2 px-3 font-semibold text-slate-600">${x.dayCode}</td>
+            <td class="py-2 px-3 font-bold text-slate-900">${escapeHTML(x.slot.batchName)}${x.isRecurring ? '' : ' <span class="text-[9px] uppercase text-emerald-700">Extra</span>'}${x.isCancelled ? ' <span class="text-[9px] uppercase text-rose-600">Cancelled</span>' : ''}</td>
+            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${x.slot.batchType === '1-on-1' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}">${x.slot.batchType}</span></td>
+            <td class="py-2 px-3 font-mono text-slate-700">${formatTime12h(x.slot.startTime)} – ${formatTime12h(x.slot.endTime)}</td>
+            <td class="py-2 px-3 text-slate-600">${escapeHTML(x.slot.students || '—')}</td>
+            <td class="py-2 px-3 no-print whitespace-nowrap">${x.isRecurring
+              ? `<button type="button" onclick="toggleRecurringOccurrence('${x.occurrenceKey}')" class="text-[10px] font-semibold ${x.isCancelled ? 'text-emerald-700' : 'text-rose-700'} hover:underline">${x.isCancelled ? 'Restore' : 'Cancel date'}</button>`
+              : `<button type="button" onclick="editMonthlySession('${x.slot.id}')" class="text-[10px] font-semibold text-indigo-700 hover:underline mr-2">Edit</button><button type="button" onclick="deleteMonthlySession('${x.slot.id}')" class="text-[10px] font-semibold text-rose-700 hover:underline">Delete</button>`}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function exportMonthlyScheduleCSV() {
+      const coachId = document.getElementById('monthlyCoachSelect').value;
+      const month = parseInt(document.getElementById('monthlyMonthSelect').value);
+      const year = parseInt(document.getElementById('monthlyYearSelect').value);
+      const coach = coachesData.find(c => c.id === coachId);
+      if (!coach) return;
+
+      const { sessions } = getMonthlySessionsForCoach(coachId, month, year);
+      const csvCell = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+      let csv = 'S.No,Date,Day,Coach,Role,Batch Name,Type,Start Time,End Time,Students,Schedule Source,Status\n';
+      sessions.forEach((x, idx) => {
+        csv += [idx + 1, x.dateStr, x.dayCode, coach.name, coach.role, x.slot.batchName, x.slot.batchType, formatTime12h(x.slot.startTime), formatTime12h(x.slot.endTime), x.slot.students || '', x.isRecurring ? 'Weekly rule' : 'One-time', x.isCancelled ? 'Cancelled' : 'Scheduled'].map(csvCell).join(',') + '\n';
+      });
+      const safeName = coach.name.replace(/\s+/g, '_');
+      downloadBlobCSV(csv, `ChessKidoo_${safeName}_${PAYROLL_MONTHS[month]}_${year}_Schedule.csv`);
+    }
+
+    function printMonthlySchedule() {
+      printWithMode('monthly');
+    }
+
+    // ========================================================
+    // UTILITIES: PRINT MODE, CSV DOWNLOAD & LOCAL STORAGE
+    // ========================================================
+    function printWithMode(mode) {
+      document.body.setAttribute('data-print-mode', mode);
+      document.getElementById('matrixPrintOrientation')?.remove();
+      if (mode === 'matrix') {
+        const orientationRule = document.createElement('style');
+        orientationRule.id = 'matrixPrintOrientation';
+        orientationRule.textContent = '@page { size: landscape; margin: 8mm; }';
+        document.head.appendChild(orientationRule);
+      }
+      setTimeout(() => {
+        window.print();
+      }, 50);
+    }
+
+    window.addEventListener('afterprint', () => {
+      document.body.removeAttribute('data-print-mode');
+      document.getElementById('matrixPrintOrientation')?.remove();
+    });
+
+    function downloadBlobCSV(csv, filename) {
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    const STORAGE_KEY = 'chesskidoo_payroll_schedule_v1';
+    function saveAllAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          coachesData,
+          staffData,
+          staffRosterVersion,
+          scheduleData,
+          monthlyScheduleData,
+          skippedScheduleOccurrences,
+          payrollMonth,
+          payrollYear,
+          payrollDate: payrollDate.toISOString(),
+          payrollCycleLocks,
+          signerProfileName,
+          signerProfileTitle,
+          signatureImage: document.getElementById('signatureImage')?.getAttribute('src')?.startsWith('data:image/')
+            ? document.getElementById('signatureImage').getAttribute('src')
+            : ''
+        }));
+      } catch (e) { /* ignore storage quota errors */ }
+    }
+
+    function loadSavedAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.coachesData)) coachesData = parsed.coachesData;
+        if (Array.isArray(parsed.staffData)) staffData = parsed.staffData;
+        staffRosterVersion = Number.isInteger(parsed.staffRosterVersion) ? parsed.staffRosterVersion : 0;
+        if (Array.isArray(parsed.scheduleData)) scheduleData = parsed.scheduleData;
+        if (Array.isArray(parsed.monthlyScheduleData)) monthlyScheduleData = parsed.monthlyScheduleData;
+        if (Array.isArray(parsed.skippedScheduleOccurrences)) skippedScheduleOccurrences = parsed.skippedScheduleOccurrences;
+        if (Number.isInteger(parsed.payrollMonth) && parsed.payrollMonth >= 0 && parsed.payrollMonth < 12) payrollMonth = parsed.payrollMonth;
+        if (Number.isInteger(parsed.payrollYear)) payrollYear = parsed.payrollYear;
+        if (parsed.payrollDate && !Number.isNaN(Date.parse(parsed.payrollDate))) payrollDate = new Date(parsed.payrollDate);
+        if (parsed.payrollCycleLocks && typeof parsed.payrollCycleLocks === 'object') payrollCycleLocks = parsed.payrollCycleLocks;
+        if (typeof parsed.signerProfileName === 'string') signerProfileName = parsed.signerProfileName;
+        if (typeof parsed.signerProfileTitle === 'string') signerProfileTitle = parsed.signerProfileTitle;
+        if (typeof parsed.signatureImage === 'string' && parsed.signatureImage.startsWith('data:image/')) {
+          document.getElementById('signatureImage').setAttribute('src', parsed.signatureImage);
+          document.getElementById('signatureImage').classList.remove('hidden');
+        }
+      } catch (e) { /* fallback to built-in defaults */ }
+    }
+
+    function removeExcludedCoachesFromLiveData() {
+      const excludedCoachIds = new Set(['CK-02', 'CK-03', 'CK-04', 'CK-16']);
+      const excludedNames = new Set(['shripathy', 'kirubhakaran', 'sudhin bharathi', 'sujith']);
+      const removedSlotIds = new Set(scheduleData
+        .filter(slot => excludedCoachIds.has(slot.coachId))
+        .map(slot => slot.id));
+
+      coachesData = coachesData.filter(coach =>
+        !excludedCoachIds.has(coach.id) && !excludedNames.has(coach.name.trim().toLowerCase())
+      );
+      scheduleData = scheduleData.filter(slot => !excludedCoachIds.has(slot.coachId));
+      monthlyScheduleData = monthlyScheduleData.filter(session => !excludedCoachIds.has(session.coachId));
+      skippedScheduleOccurrences = skippedScheduleOccurrences.filter(key =>
+        !Array.from(removedSlotIds).some(slotId => key.startsWith(`${slotId}|`))
+      );
+    }
+
+    function migrateStaffRoster() {
+      if (staffRosterVersion >= 2) return;
+      staffData = createDefaultStaffRoster();
+      staffRosterVersion = 2;
     }
 
     // Auto-initialize on load
     document.addEventListener('DOMContentLoaded', () => {
-      loadRanjithSignature();
+      loadSavedAppState();
+      removeExcludedCoachesFromLiveData();
+      migrateStaffRoster();
+      if (!document.getElementById('signatureImage').getAttribute('src')?.startsWith('data:image/')) {
+        document.getElementById('signatureImage').removeAttribute('src');
+        loadRanjithSignature();
+      }
+      populateScheduleCoachDropdowns();
       renderTable();
+      renderStaffTable();
+      renderScheduleMatrix();
+      renderMonthlySchedule();
       setSignatureDates();
       renderPayrollUI();
       startISTClock();
