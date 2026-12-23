@@ -284,6 +284,7 @@
         const pageCredentials = document.getElementById('page-credentials');
         const showSchedule = page === 'schedule';
         const showCredentials = page === 'credentials' || page === 'certificates' || page === 'idcards';
+        const credentialTool = page === 'idcards' ? 'idcard' : (page === 'certificates' ? 'certificate' : null);
 
         if (pagePayroll && pageSchedule) {
           pagePayroll.style.display = showCredentials ? 'none' : 'block';
@@ -293,6 +294,7 @@
           pageSchedule.style.display = showSchedule ? 'block' : 'none';
         }
         if (pageCredentials) pageCredentials.style.display = showCredentials ? 'block' : 'none';
+        if (showCredentials && credentialTool) switchCredentialTool(credentialTool);
 
         const activePage = showSchedule ? 'schedule' : (showCredentials ? (page === 'idcards' ? 'idcards' : 'certificates') : 'payroll');
         [['navPagePayroll', 'payroll'], ['navPageSchedule', 'schedule'], ['navPageCertificates', 'certificates'], ['navPageIdCards', 'idcards']].forEach(([id, navPage]) => {
