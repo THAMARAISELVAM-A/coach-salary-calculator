@@ -9,7 +9,8 @@
   <link rel="apple-touch-icon" href="assets/chesskidoo-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Great+Vibes&family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -18,6 +19,9 @@
           fontFamily: {
             sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace'],
+            display: ['"Cinzel"', 'serif'],
+            script: ['"Great Vibes"', 'cursive'],
+            title: ['"Playfair Display"', 'serif'],
           },
           colors: {
             brand: {
@@ -47,6 +51,81 @@
   </script>
   <style>
     .tabular-numbers { font-variant-numeric: tabular-nums; }
+    .credential-preview-scroll { overflow: auto; padding: 1rem; background: #e8ebef; }
+    .academy-certificate { position: relative; width: min(1122px, 100%); aspect-ratio: 297 / 210; min-width: 720px; margin: 0 auto; overflow: hidden; color: #1a2332; background: radial-gradient(ellipse at 50% 45%,#fffefa 0%,#fbf8ef 72%,#f4eddd 100%); container-type: inline-size; box-shadow: 0 12px 35px #14223830; --navy: #0c192c; --gold: #b88a36; }
+    .academy-certificate:before { content: ''; position: absolute; inset: 10px; border: 3px solid var(--gold); pointer-events: none; z-index: 4; }
+    .academy-certificate:after { content: ''; position: absolute; inset: 6px; border: 1px solid #8c631c; pointer-events: none; z-index: 4; }
+    .certificate-wave { position: absolute; inset: 0 0 auto; height: 190px; background: linear-gradient(145deg, transparent 0 10%, #c99b45 10% 17%, #0c192c 17% 24%, transparent 24%), linear-gradient(215deg, transparent 0 10%, #c99b45 10% 17%, #0c192c 17% 24%, transparent 24%); }
+    .certificate-mark { position: absolute; left: 42px; top: 228px; width: 220px; height: 235px; object-fit: contain; opacity: .92; mix-blend-mode: multiply; }
+    .certificate-watermark { position: absolute; right: 5.6%; bottom: 18%; width: 14%; opacity: .08; }
+    .certificate-content { position: relative; z-index: 2; height: 100%; padding: 25px 64px 19px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .certificate-logo { width: 430px; height: 128px; object-fit: contain; margin-bottom: 0; mix-blend-mode: multiply; }
+    .certificate-title { font: 700 48px/1.05 Cinzel,serif; letter-spacing: 7px; color: var(--navy); margin: 0; }
+    .certificate-subtitle { font: 700 20px Cinzel,serif; letter-spacing: 5px; color: #8c631c; margin: 4px 0 8px; }
+    .certificate-rule { color: var(--gold); font-size: 15px; margin: 0 0 8px; }
+    .certificate-eyebrow { color: #0c192c; font: 700 1.1cqw Georgia, serif; letter-spacing: .18cqw; }
+    .certificate-student { font: italic 600 48px 'Playfair Display', serif; color: var(--navy); border-bottom: 1.5px solid var(--gold); width: 570px; line-height: 1.15; margin: 2px 0 7px; min-height: 58px; }
+    .certificate-completion { font: 600 15px 'Playfair Display', serif; margin: 0 0 3px; }
+    .certificate-course { font: 800 19px Cinzel, serif; letter-spacing: 1.8px; color: var(--navy); margin: 0 0 9px; }
+    .certificate-progress { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .certificate-level { border: 1.5px solid #1b6b38; border-radius: 7px; padding: 7px 17px; min-width: 155px; background: #fff; color: #1b6b38; font-size: 12px; font-weight: 800; }
+    .certificate-level.to { border-color: #3d1e6d; color: #3d1e6d; }
+    .certificate-arrow { font-size: 22px; color: var(--gold); font-weight: 800; }
+    .certificate-description { font: 600 14px/1.35 'Playfair Display', serif; max-width: 690px; margin: 0 0 12px; }
+    .certificate-details { width: 760px; display: grid; grid-template-columns: 1fr 1px 1fr; gap: 22px; padding: 9px 14px; border-top: 1px solid #b88a3677; border-bottom: 1px solid #b88a3677; margin-bottom: 10px; font: 600 11.5px 'Playfair Display', serif; }
+    .certificate-detail-col { display: flex; flex-direction: column; gap: 7px; }
+    .certificate-detail-row { display: grid; grid-template-columns: 138px 10px 1fr; text-align: left; align-items: center; }
+    .certificate-detail-label { font-weight: 700; color: var(--navy); }
+    .certificate-vline { background: #b88a3688; }
+    .certificate-footer { width: 100%; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 30px; margin-top: auto; }
+    .certificate-sign { width: 205px; text-align: center; }
+    .certificate-sign .script { font: 32px 'Great Vibes', cursive; color: var(--navy); line-height: 1.05; border-bottom: 1px solid #9aa2ad; padding-bottom: 3px; }
+    .certificate-sign strong { display: block; margin-top: .2cqw; color: var(--navy); font: 600 1cqw Georgia, serif; }
+    .certificate-sign span { display: block; margin-top: .2cqw; color: var(--navy); font: 600 1cqw Georgia, serif; }
+    .certificate-seal { width: 12cqw; height: 7cqw; border: 3px double #e2be6f; border-radius: 50% 50% 8px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #e2be6f; background: #0c192c; font: 700 1cqw/1.2 Georgia, serif; letter-spacing: .08cqw; }
+    .certificate-seal img { width: 2.4cqw; height: 2.4cqw; object-fit: contain; filter: brightness(0) invert(1); }
+    .certificate-footer-center { display: flex; flex-direction: column; align-items: center; gap: .25cqw; }
+    .certificate-footer-crest { width: 122px; height: 108px; object-fit: contain; }
+    .certificate-reg { margin-top: .4cqw; padding: .3cqw .8cqw; border: 1px solid var(--gold); color: var(--navy); background: #fff; font: 600 .85cqw Georgia, serif; }
+    .certificate-qr-visit { width: 86px; display: flex; flex-direction: column; align-items: center; gap: 3px; font: 10px 'Playfair Display', serif; color: var(--navy); align-self: flex-end; }
+    .certificate-qr { width: 70px; height: 70px; padding: .25cqw; border: 1px solid var(--gold); background: #fff; }
+    .certificate-qr img, .certificate-qr canvas { width: 100% !important; height: 100% !important; }
+    .certificate-qr-fallback { display: grid; width: 100%; height: 100%; place-items: center; color: #667085; text-align: center; font: 500 .65cqw/1.2 Georgia, serif; }
+    .certificate-qr-note { max-width: 7cqw; text-align: center; line-height: 1.15; }
+    .certificate-tagline { font: 700 11px Cinzel, serif; letter-spacing: 2.4px; color: var(--navy); margin-top: 8px; }
+    .certificate-tagline b { color: var(--gold); }
+    .certificate-medallion { position: absolute; z-index: 3; top: 15%; right: 4.5%; width: 15%; aspect-ratio: 1; border: 4px double #e2be6f; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #e2be6f; background: #0c192c; box-shadow: 0 4px 12px #0003; }
+    .certificate-medallion-inner { width: 82%; height: 82%; border: 1px solid #e2be6f; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 700 .88cqw/1.25 Georgia, serif; letter-spacing: .05cqw; }
+    .certificate-medallion-inner img { width: 25%; height: 25%; object-fit: contain; filter: brightness(0) saturate(100%) invert(77%) sepia(43%) saturate(548%) hue-rotate(2deg) brightness(94%) contrast(87%); }
+    .certificate-medallion-ribbon { position: absolute; top: 80%; width: 68%; height: 68%; border-right: 2px solid #e2be6f; border-left: 2px solid #e2be6f; background: #0c192c; clip-path: polygon(0 0,100% 0,84% 100%,50% 76%,16% 100%); z-index: -1; }
+    .id-card-pair { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+    .id-card-preview { container-type: inline-size; width: min(336px, 100%); aspect-ratio: 1.586; position: relative; flex: 0 1 336px; overflow: hidden; border: 1px solid #cad7ce; border-radius: 12px; color: #17251d; background: #fff; box-shadow: 0 8px 22px #102b1b1b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .id-card-head { height: 23%; display: flex; align-items: center; gap: 3%; padding: 2.5% 4%; color: white; background: linear-gradient(105deg, #06251a, #087a35); }
+    .id-card-head img { width: 15%; height: 100%; object-fit: contain; border-radius: 5px; background: #fff; padding: 2px; }
+    .id-card-academy { font: 900 3.1cqw/1.1 'Plus Jakarta Sans', sans-serif; letter-spacing: .08cqw; }
+    .id-card-tag { margin-top: 2px; color: #e2be6f; font-size: 1.55cqw; font-weight: 800; letter-spacing: .16cqw; }
+    .id-card-body { height: 62%; display: grid; grid-template-columns: 25% 1fr; gap: 4%; padding: 4% 4% 2%; }
+    .id-card-photo { width: 100%; height: 90%; border: 2px solid #087a35; border-radius: 6px; object-fit: cover; background: #edf3ee; }
+    .id-card-info { min-width: 0; }
+    .id-card-name { margin: 1% 0 2%; color: #06251a; font: 900 4cqw/1.1 'Plus Jakarta Sans', sans-serif; overflow-wrap: anywhere; }
+    .id-card-role { margin-bottom: 4%; color: #087a35; font-size: 1.65cqw; font-weight: 900; letter-spacing: .12cqw; text-transform: uppercase; }
+    .id-card-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 3% 5%; }
+    .id-card-field { min-width: 0; }
+    .id-card-field span { display: block; color: #66756c; font-size: 1.45cqw; font-weight: 800; letter-spacing: .08cqw; text-transform: uppercase; }
+    .id-card-field strong { display: block; overflow-wrap: anywhere; color: #17251d; font-size: 2.05cqw; line-height: 1.15; }
+    .id-card-footer { position: absolute; right: 0; bottom: 0; left: 0; display: flex; justify-content: space-between; align-items: center; gap: 2%; padding: 2.2% 4%; border-top: 1px solid #d5e2d8; background: #edf4ee; font-size: 1.7cqw; }
+    .id-card-footer strong { color: #087a35; }
+    .id-card-back-content { padding: 4%; }
+    .id-card-back-title { color: #087a35; font-size: 2.4cqw; font-weight: 900; letter-spacing: .16cqw; }
+    .id-card-back-layout { display: grid; grid-template-columns: 1fr 24%; gap: 4%; margin-top: 3%; }
+    .id-card-back-details { font-size: 1.85cqw; line-height: 1.55; overflow-wrap: anywhere; }
+    .id-card-back-details b { color: #06251a; }
+    .id-card-qr { width: 100%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; padding: 3px; border: 1px solid #d6e1d9; background: white; }
+    .id-card-qr img, .id-card-qr canvas { max-width: 100%; max-height: 100%; }
+    .id-card-qr-fallback { text-align: center; color: #66756c; font-size: 1.5cqw; overflow-wrap: anywhere; }
+    .id-card-back-note { margin-top: 2%; color: #66756c; font-size: 1.3cqw; line-height: 1.25; }
+    .id-card-back-footer { position: absolute; right: 0; bottom: 0; left: 0; display: flex; justify-content: space-between; gap: 2%; padding: 2.5% 4%; color: white; background: #06251a; font-size: 1.6cqw; }
+    .id-card-empty-photo { width: 100%; height: 90%; display: grid; place-items: center; border: 2px solid #087a35; border-radius: 6px; color: #087a35; background: #edf3ee; font-size: 16cqw; }
     
     /* Print Styles: isolates the chosen printable report/payslip/schedule on paper */
     @media print {
@@ -67,6 +146,28 @@
         overflow: visible !important;
         max-height: none !important;
       }
+
+      body[data-print-mode="certificate"] #page-credentials,
+      body[data-print-mode="idcard"] #page-credentials { display: block !important; }
+      body[data-print-mode="certificate"] #page-credentials > *:not(#certificateToolPane),
+      body[data-print-mode="idcard"] #page-credentials > *:not(#idCardToolPane) { display: none !important; }
+      body[data-print-mode="certificate"] #certificateToolPane > *:not(#certificatePreviewShell),
+      body[data-print-mode="idcard"] #idCardToolPane > *:not(#idCardWorkspace),
+      body[data-print-mode="idcard"] #idCardWorkspace > *:not(#idCardPreviewPanel) { display: none !important; }
+      body[data-print-mode="idcard"] #idCardPreviewPanel > *:not(#idCardPreviewShell) { display: none !important; }
+      body[data-print-mode="certificate"] #certificatePreviewShell,
+      body[data-print-mode="idcard"] #idCardPreviewShell { display: block !important; padding: 0 !important; overflow: visible !important; background: white !important; }
+      body[data-print-mode="certificate"] .credential-preview-scroll,
+      body[data-print-mode="idcard"] .credential-preview-scroll { overflow: visible !important; padding: 0 !important; background: white !important; }
+      body[data-print-mode="certificate"] .academy-certificate { width: 297mm !important; min-width: 0 !important; height: 210mm !important; aspect-ratio: auto !important; box-shadow: none !important; }
+      body[data-print-mode="certificate"] .certificate-qr-visit { width: 22mm !important; }
+      body[data-print-mode="certificate"] .certificate-qr { width: 18mm !important; height: 18mm !important; padding: .5mm !important; }
+      body[data-print-mode="certificate"] .certificate-qr-note { max-width: 22mm !important; font-size: 6pt !important; }
+      body[data-print-mode="idcard"] .id-card-pair { justify-content: center !important; gap: 5mm !important; }
+      body[data-print-mode="idcard"] .id-card-preview { width: 85.6mm !important; min-width: 85.6mm !important; max-width: 85.6mm !important; height: 54mm !important; flex: 0 0 85.6mm !important; aspect-ratio: auto !important; box-shadow: none !important; border-radius: 2mm !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+      body[data-print-mode="idcard"] #idCardPreviewShell { border: 0 !important; }
+      body[data-print-mode="certificate"] main,
+      body[data-print-mode="idcard"] main { display: block !important; max-width: none !important; padding: 0 !important; margin: 0 !important; }
 
       body[data-print-mode="payslip"] #payslipModal > div,
       body[data-print-mode="report"] #fullReportModal > div,
@@ -165,6 +266,7 @@
         overflow: visible !important;
         max-height: none !important;
       }
+      .academy-certificate, .id-card-preview { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     }
   </style>
 </head>
@@ -179,27 +281,33 @@
       function switchAppPage(page) {
         const pagePayroll = document.getElementById('page-payroll');
         const pageSchedule = document.getElementById('page-schedule');
+        const pageCredentials = document.getElementById('page-credentials');
         const showSchedule = page === 'schedule';
+        const showCredentials = page === 'credentials' || page === 'certificates' || page === 'idcards';
 
         if (pagePayroll && pageSchedule) {
-          pagePayroll.style.display = 'block';
+          pagePayroll.style.display = showCredentials ? 'none' : 'block';
           Array.from(pagePayroll.children).forEach(child => {
             if (child !== pageSchedule) child.style.display = showSchedule ? 'none' : '';
           });
           pageSchedule.style.display = showSchedule ? 'block' : 'none';
         }
+        if (pageCredentials) pageCredentials.style.display = showCredentials ? 'block' : 'none';
 
-        const activePage = showSchedule ? 'schedule' : 'payroll';
-        [['navPagePayroll', 'payroll'], ['navPageSchedule', 'schedule']].forEach(([id, navPage]) => {
+        const activePage = showSchedule ? 'schedule' : (showCredentials ? (page === 'idcards' ? 'idcards' : 'certificates') : 'payroll');
+        [['navPagePayroll', 'payroll'], ['navPageSchedule', 'schedule'], ['navPageCertificates', 'certificates'], ['navPageIdCards', 'idcards']].forEach(([id, navPage]) => {
           const navButton = document.getElementById(id);
           if (!navButton) return;
           const isActive = navPage === activePage;
+          const activeColor = navPage === 'schedule'
+            ? 'border-amber-300 bg-amber-400 text-slate-950 focus-visible:outline-amber-300'
+            : (navPage === 'credentials' ? 'border-sky-300 bg-sky-300 text-slate-950 focus-visible:outline-sky-300' : (navPage === 'certificates' ? 'border-sky-300 bg-sky-100 text-slate-900 focus-visible:outline-sky-300' : 'border-emerald-300 bg-emerald-400 text-slate-950 focus-visible:outline-emerald-300'));
           navButton.className = isActive
-            ? `min-w-0 rounded-lg border px-3 py-2 text-center font-bold shadow-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 cursor-pointer ${navPage === 'schedule' ? 'border-amber-300 bg-amber-400 text-slate-950 focus-visible:outline-amber-300' : 'border-emerald-300 bg-emerald-400 text-slate-950 focus-visible:outline-emerald-300'}`
+            ? `min-w-0 rounded-lg border px-3 py-2 text-center font-bold shadow-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 cursor-pointer ${activeColor}`
             : 'min-w-0 rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-center font-semibold text-slate-100 transition hover:border-slate-400 hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer';
           navButton.setAttribute('aria-current', isActive ? 'page' : 'false');
         });
-        if (!showSchedule) switchPayrollSubView(activePayrollSubView);
+        if (!showSchedule && !showCredentials) switchPayrollSubView(activePayrollSubView);
       }
 
       function switchPayrollSubView(view) {
@@ -233,25 +341,27 @@
   <!-- Top Navigation Header -->
   <header class="bg-navy-950 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center gap-x-6 gap-y-3">
-      <div class="flex min-w-0 flex-1 basis-full items-center space-x-3 sm:basis-auto">
+      <!-- Left: Logo + Academy Name -->
+      <div class="flex items-center gap-2">
         <div class="w-14 h-14 shrink-0 rounded-xl bg-white flex items-center justify-center shadow-md border border-emerald-200">
           <img src="assets/chesskidoo-logo.png" alt="ChessKidoo Academy crest" class="w-12 h-12 object-contain rounded-lg">
         </div>
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span class="font-extrabold text-base sm:text-lg tracking-tight text-white">ChessKidoo Academy</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold uppercase tracking-wider">Payroll Portal</span>
-          </div>
-          <div class="text-[11px] text-slate-400 font-medium leading-snug">Building Champions, One Move at a Time • Reg No: TN-07-01127105</div>
+        <div>
+          <span class="font-extrabold text-base sm:text-lg tracking-tight text-white">ChessKidoo Academy</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold uppercase tracking-wider">Payroll Portal</span>
         </div>
       </div>
 
-      <nav aria-label="Main navigation" class="order-3 flex w-full flex-wrap items-center gap-2 border-t border-slate-800 pt-2 text-xs sm:order-none sm:w-auto sm:border-0 sm:pt-0">
+      <!-- Center: Navigation (moved to left side via order-1) -->
+      <nav aria-label="Main navigation" class="order-1 flex items-center gap-2 text-xs sm:flex-wrap">
         <button type="button" id="navPagePayroll" aria-current="page" onclick="switchAppPage('payroll')" class="min-w-0 rounded-lg border border-emerald-300 bg-emerald-400 px-3 py-2 text-center font-bold text-slate-950 shadow-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 cursor-pointer">Coaches &amp; Employees</button>
         <button type="button" id="navPageSchedule" aria-current="false" onclick="switchAppPage('schedule')" class="min-w-0 rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-center font-semibold text-slate-100 transition hover:border-slate-400 hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer">Schedule Matrix</button>
+        <button type="button" id="navPageCertificates" aria-current="false" onclick="switchAppPage('certificates')" class="min-w-0 rounded-lg border border-sky-300 bg-sky-700 px-3 py-2 text-center text-xs font-bold text-slate-950 shadow-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 cursor-pointer">Certificates</button>
+        <button type="button" id="navPageIdCards" aria-current="false" onclick="switchAppPage('idcards')" class="min-w-0 rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-center font-semibold text-slate-100 transition hover:border-slate-400 hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer">ID Cards</button>
       </nav>
 
-      <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:justify-end">
+      <!-- Right: Cycle Badge, Month, Date, Clock -->
+      <div class="flex items-center gap-3">
         <span class="text-xs bg-slate-800/90 text-slate-300 border border-slate-700 rounded-full px-3 py-1 flex items-center whitespace-nowrap">
           <span class="w-2 h-2 shrink-0 rounded-full bg-emerald-400 mr-2 animate-pulse"></span> <span id="cycleBadge">Cycle: November 2026</span>
         </span>
@@ -1003,6 +1113,153 @@
 
     </div>
     <!-- END PAGE 1 -->
+
+    <section id="page-credentials" class="hidden space-y-5" aria-label="Certificates and ID cards">
+      <div class="flex flex-col gap-4 border-b border-slate-200 pb-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-800">Academy credentials</div>
+          <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">Certificates</h1>
+          <p class="mt-1 text-sm text-slate-600">Create, preview, and print branded ChessKidoo student credentials.</p>
+        </div>
+        <div class="grid w-full min-w-0 grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1 sm:w-auto sm:min-w-[280px] sm:shrink-0 lg:min-w-[300px]" role="tablist" aria-label="Credential type">
+          <button type="button" id="credentialTabCertificate" role="tab" aria-selected="true" onclick="switchCredentialTool('certificate')" class="min-w-0 rounded-md border border-sky-300 bg-sky-700 px-3 py-2 text-center text-xs font-bold leading-tight text-white sm:text-sm">Certificate</button>
+          <button type="button" id="credentialTabIdCard" role="tab" aria-selected="false" onclick="switchCredentialTool('idcard')" class="min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-center text-xs font-bold leading-tight text-slate-700 hover:bg-slate-50 sm:text-sm">Student ID Card</button>
+        </div>
+      </div>
+
+      <section id="certificateToolPane" role="tabpanel" aria-labelledby="credentialTabCertificate" class="space-y-4">
+        <div class="credential-controls border-b border-slate-200 pb-4">
+          <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <label class="text-xs font-bold text-slate-700">Student name<input id="certName" value="Arjun Sharma" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-medium" oninput="updateCertificatePreview()"></label>
+            <label class="text-xs font-bold text-slate-700">Age<input id="certAge" value="14 Years" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-medium" oninput="updateCertificatePreview()"></label>
+            <label class="text-xs font-bold text-slate-700">Course / programme<input id="certCourse" value="CHESS DEVELOPMENT PROGRAM" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-medium" oninput="updateCertificatePreview()"></label>
+            <label class="text-xs font-bold text-slate-700">Certificate type<select id="certType" class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm" onchange="updateCertificatePreview()"><option>COURSE COMPLETION</option><option>LEVEL ACHIEVEMENT</option><option>TOURNAMENT ACHIEVEMENT</option><option>PARTICIPATION</option></select></label>
+            <label class="text-xs font-bold text-slate-700">From level<select id="certFrom" class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm" onchange="updateCertificatePreview()"><option>Beginner</option><option>Foundation</option><option>Level 1</option><option>Intermediate</option><option>Level 2</option><option>Advanced</option></select></label>
+            <label class="text-xs font-bold text-slate-700">Level completed<select id="certTo" class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm" onchange="updateCertificatePreview()"><option>Beginner</option><option>Intermediate</option><option selected>Advanced</option><option>Expert</option><option>Master</option></select></label>
+            <label class="text-xs font-bold text-slate-700">Rank secured<input id="certRank" value="Gold Rank" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" oninput="updateCertificatePreview()"></label>
+            <label class="text-xs font-bold text-slate-700">Grade<select id="certGrade" class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm" onchange="updateCertificatePreview()"><option>A+</option><option selected>A</option><option>B+</option><option>B</option><option>C</option><option>Distinction</option><option>Merit</option></select></label>
+            <label class="text-xs font-bold text-slate-700">Coach name<input id="certCoach" value="Gyan Surya" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" oninput="updateCertificatePreview()"></label>
+            <label class="text-xs font-bold text-slate-700">Completion date<input id="certDate" type="date" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" oninput="updateCertificatePreview()"></label>
+            <label class="text-xs font-bold text-slate-700">Certificate number<input id="certNumber" readonly class="mt-1 w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm"></label>
+            <label class="text-xs font-bold text-slate-700">Assessment score (%)<input id="certScore" type="number" min="0" max="100" value="90" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" oninput="updateCertificatePreview()"></label>
+            <label class="text-xs font-bold text-slate-700">QR destination URL<input id="certQrUrl" type="url" value="https://www.chesskidoo.com" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" oninput="updateCertificatePreview()"><span class="mt-1 block font-normal text-slate-500">The QR opens this site; it verifies a certificate only when linked to a verification page.</span></label>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <button type="button" onclick="refreshCertificatePreview()" class="inline-flex items-center gap-2 rounded-md bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"><span aria-hidden="true">↻</span> Update certificate</button>
+            <button type="button" onclick="generateCredentialNumber('certificate')" class="inline-flex items-center gap-2 rounded-md bg-slate-800 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-700"><span aria-hidden="true">↻</span> New certificate number</button>
+            <button type="button" onclick="printCredential('certificate')" class="inline-flex items-center gap-2 rounded-md bg-slate-800 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-700"><span aria-hidden="true">▣</span> Print / Save PDF</button>
+          </div>
+          <p id="certificateStatus" role="status" aria-live="polite" class="mt-2 min-h-4 text-xs text-emerald-800"></p>
+        </div>
+
+        <div id="certificatePreviewShell" class="rounded-lg border border-slate-300 bg-slate-100">
+          <div class="credential-preview-scroll">
+            <article id="certificatePreview" class="academy-certificate" aria-label="Certificate preview">
+              <div class="certificate-wave"></div>
+              <img src="assets/chesskidoo-logo.png" alt="ChessKidoo knight and laurel crest" class="certificate-mark">
+              <img src="assets/chesskidoo-logo.png" alt="" class="certificate-watermark">
+              <div class="certificate-medallion" aria-label="Think, create, plan, inspire">
+                <div class="certificate-medallion-inner"><img src="assets/chesskidoo-logo.png" alt=""><span>THINK.</span><span>CREATE.</span><span>PLAN.</span><span>INSPIRE.</span></div>
+                <div class="certificate-medallion-ribbon"></div>
+              </div>
+              <div class="certificate-content">
+                <img src="assets/chesskidoo-logo.png" alt="ChessKidoo Academy crest" class="certificate-logo">
+                <h2 class="certificate-title">CERTIFICATE</h2>
+                <div class="certificate-subtitle" id="certPreviewType">OF COURSE COMPLETION</div>
+                <div class="certificate-rule">❖ ───────────── ✧ ───────────── ❖</div>
+                <div class="certificate-eyebrow">THIS IS TO CERTIFY THAT</div>
+                <div class="certificate-student" id="certPreviewName">Arjun Sharma</div>
+                <p class="certificate-completion">has successfully completed the</p>
+                <h3 class="certificate-course" id="certPreviewCourse">CHESS DEVELOPMENT PROGRAM</h3>
+                <div class="certificate-progress"><div class="certificate-level" id="certPreviewFrom">FROM: BEGINNER</div><div class="certificate-arrow">›</div><div class="certificate-level to" id="certPreviewTo">TO: ADVANCED</div></div>
+                <p class="certificate-description">and has demonstrated knowledge, discipline, strategic thinking and chess skills<br>through successful completion of the prescribed learning programme.</p>
+                <div class="certificate-details">
+                  <div class="certificate-detail-col">
+                    <div class="certificate-detail-row"><span class="certificate-detail-label">NAME</span><span>:</span><span id="certDetailName">Arjun Sharma</span></div>
+                    <div class="certificate-detail-row"><span class="certificate-detail-label">AGE</span><span>:</span><span id="certDetailAge">14 Years</span></div>
+                    <div class="certificate-detail-row"><span class="certificate-detail-label">LEVEL COMPLETED</span><span>:</span><span id="certDetailLevel">Advanced</span></div>
+                    <div class="certificate-detail-row"><span class="certificate-detail-label">RANK SECURED</span><span>:</span><span id="certDetailRank">Gold Rank</span></div>
+                  </div>
+                  <div class="certificate-vline"></div>
+                  <div class="certificate-detail-col">
+                    <div class="certificate-detail-row"><span class="certificate-detail-label">COACH</span><span>:</span><span id="certDetailCoach">Gyan Surya</span></div>
+                    <div class="certificate-detail-row"><span class="certificate-detail-label">GRADE</span><span>:</span><span id="certDetailGrade">A</span></div>
+                    <div class="certificate-detail-row"><span class="certificate-detail-label">ASSESSMENT</span><span>:</span><span id="certDetailScore">90%</span></div>
+                    <div class="certificate-detail-row"><span class="certificate-detail-label">COMPLETION DATE</span><span>:</span><span id="certDetailDate">18 Dec 2026</span></div>
+                    <div class="certificate-detail-row"><span class="certificate-detail-label">CERTIFICATE ID</span><span>:</span><span id="certDetailNumber">CKDA-2026-00001</span></div>
+                  </div>
+                </div>
+                <div class="certificate-footer">
+                  <div class="certificate-sign"><div class="certificate-sign-script" id="certPreviewCoach">Gyan Surya</div><strong id="certSignCoach">Gyan Surya</strong><span>Coach</span><span>ChessKidoo Academy</span></div>
+                  <div class="certificate-footer-center"><img class="certificate-footer-crest" src="assets/chesskidoo-logo.png" alt="ChessKidoo Academy crest"><div class="certificate-reg">Institution Reg. No: TN-07-01127105</div></div>
+                  <div class="certificate-qr-visit"><div id="certificateQr" class="certificate-qr" aria-label="ChessKidoo website QR code"><span class="certificate-qr-fallback">QR preview loading</span></div><span class="certificate-qr-note">Visit ChessKidoo</span></div>
+                  <div class="certificate-sign"><div class="certificate-sign-script">Ranjith</div><strong>Ranjith</strong><span>Director</span><span>ChessKidoo Academy</span></div>
+                </div>
+                <div class="certificate-tagline"><b>★</b> THINK &nbsp; <b>★</b> CREATE &nbsp; <b>★</b> PLAN &nbsp; <b>★</b> INSPIRE <b>★</b></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="idCardToolPane" role="tabpanel" aria-labelledby="credentialTabIdCard" class="hidden space-y-4">
+        <div id="idCardWorkspace" class="grid gap-5 xl:grid-cols-[minmax(320px,410px)_minmax(0,1fr)] xl:items-start">
+          <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-5" aria-labelledby="idCardFormTitle">
+            <h2 id="idCardFormTitle" class="text-lg font-extrabold text-slate-900">Create an identity card</h2>
+            <p class="mt-1 text-xs leading-relaxed text-slate-600">Student and employee cards are numbered and saved in this browser.</p>
+            <div class="mt-4 grid grid-cols-2 gap-1 rounded-lg bg-emerald-50 p-1" role="tablist" aria-label="ID card type">
+              <button type="button" id="idStudentTab" role="tab" aria-selected="true" onclick="setIdCardType('student')" class="rounded-md bg-emerald-700 px-3 py-2 text-xs font-extrabold text-white">Student ID</button>
+              <button type="button" id="idEmployeeTab" role="tab" aria-selected="false" onclick="setIdCardType('employee')" class="rounded-md px-3 py-2 text-xs font-extrabold text-emerald-900">Employee ID</button>
+            </div>
+            <div class="mt-4 grid grid-cols-2 gap-x-3 gap-y-3">
+              <label class="col-span-2 text-xs font-bold text-slate-700">Full name<input id="idCardName" value="Arjun Sharma" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" autocomplete="name"></label>
+              <label class="text-xs font-bold text-slate-700">Generated ID number<input id="idCardNumber" readonly class="mt-1 w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs"></label>
+              <label class="text-xs font-bold text-slate-700"><span id="idRoleLabel">Chess level</span><select id="idCardRole" class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
+              <label class="text-xs font-bold text-slate-700">Date of birth<input id="idCardDob" type="date" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"></label>
+              <label class="text-xs font-bold text-slate-700">Country<select id="idCardCountry" class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"><option>India</option><option>Singapore</option><option>Australia</option><option>Canada</option><option>United States</option><option>United Kingdom</option><option>United Arab Emirates</option><option>Malaysia</option><option>Sri Lanka</option><option>Other</option></select></label>
+              <label class="text-xs font-bold text-slate-700">Phone / WhatsApp<input id="idCardPhone" type="tel" placeholder="+91 00000 00000" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"></label>
+              <label class="col-span-2 text-xs font-bold text-slate-700">Photo<input id="idCardPhoto" type="file" accept="image/png,image/jpeg,image/webp" class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs"><span class="mt-1 block font-normal text-slate-500">Use a clear portrait. Images are resized before being saved locally.</span></label>
+              <label class="text-xs font-bold text-slate-700"><span id="idDepartmentLabel">Batch</span><input id="idCardDepartment" placeholder="Weekend batch" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"></label>
+              <label class="text-xs font-bold text-slate-700">Joining date<input id="idCardJoinDate" type="date" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"></label>
+              <label class="text-xs font-bold text-slate-700">Issue date<input id="idCardIssueDate" type="date" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"></label>
+              <label class="text-xs font-bold text-slate-700">Valid until<input id="idCardValidUntil" type="date" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"></label>
+              <label class="col-span-2 text-xs font-bold text-slate-700">Additional details<input id="idCardExtra" placeholder="City or emergency contact" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"></label>
+              <label class="col-span-2 text-xs font-bold text-slate-700">QR destination URL<input id="idCardQrUrl" type="url" value="https://www.chesskidoo.com" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"><span class="mt-1 block font-normal text-slate-500">The QR encodes this URL; it verifies an individual card only when linked to a verification page.</span></label>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button type="button" onclick="generateCredentialNumber('idcard')" class="rounded-md bg-slate-800 px-3 py-2 text-xs font-bold text-white hover:bg-slate-700">New ID</button>
+              <button type="button" onclick="saveIdCardRecord()" class="rounded-md bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-800">Save record</button>
+              <button type="button" onclick="printCredential('idcard')" class="rounded-md bg-sky-800 px-3 py-2 text-xs font-bold text-white hover:bg-sky-900">Print / Save PDF</button>
+              <button type="button" onclick="resetIdCardForm()" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Clear</button>
+            </div>
+            <div id="idCardStatus" role="status" aria-live="polite" class="mt-2 min-h-4 text-xs text-emerald-800"></div>
+            <div class="mt-5 border-t border-slate-200 pt-4">
+              <h3 class="text-sm font-extrabold text-slate-900">Saved ID records</h3>
+              <div id="idCardRecords" class="mt-2 space-y-2 text-xs text-slate-600">No saved records yet.</div>
+            </div>
+          </section>
+          <section id="idCardPreviewPanel" class="min-w-0 rounded-lg border border-slate-200 bg-white p-4 sm:p-5" aria-labelledby="idCardPreviewTitle">
+            <div class="mb-4"><h2 id="idCardPreviewTitle" class="text-lg font-extrabold text-slate-900">Live card preview</h2><p class="mt-1 text-xs text-slate-600">Front and back · standard landscape ID card proportions</p></div>
+            <div id="idCardPreviewShell" class="rounded-md border border-slate-200 bg-slate-100 p-3 sm:p-5">
+              <div class="id-card-pair">
+                <article id="idCardFrontPreview" class="id-card-preview" aria-label="ID card front">
+                  <div class="id-card-head"><img src="assets/chesskidoo-logo.png" alt="ChessKidoo Academy crest"><div><div class="id-card-academy">CHESSKIDOO ACADEMY</div><div class="id-card-tag">BUILDING BRILLIANCE</div></div></div>
+                  <div class="id-card-body"><div><div id="idCardPhotoFallback" class="id-card-empty-photo" aria-hidden="true">♟</div><img id="idCardPreviewPhoto" class="id-card-photo hidden" alt="ID portrait"></div><div class="id-card-info"><h2 id="idCardPreviewName" class="id-card-name">Arjun Sharma</h2><div id="idCardPreviewRole" class="id-card-role">BEGINNER · STUDENT</div><div class="id-card-fields">
+                    <div class="id-card-field"><span>ID Number</span><strong id="idCardPreviewNumber">CKS-2026-0001</strong></div><div class="id-card-field"><span>Batch / Dept</span><strong id="idCardPreviewDepartment">—</strong></div><div class="id-card-field"><span>Phone</span><strong id="idCardPreviewPhone">—</strong></div><div class="id-card-field"><span>Country</span><strong id="idCardPreviewCountry">India</strong></div>
+                  </div></div></div>
+                  <div class="id-card-footer"><strong id="idCardPreviewType">STUDENT ID CARD</strong><span>www.chesskidoo.com</span></div>
+                </article>
+                <article id="idCardBackPreview" class="id-card-preview" aria-label="ID card back">
+                  <div class="id-card-head"><img src="assets/chesskidoo-logo.png" alt="ChessKidoo Academy crest"><div><div class="id-card-academy">CHESSKIDOO ACADEMY</div><div class="id-card-tag">OFFICIAL IDENTITY CARD</div></div></div>
+                  <div class="id-card-back-content"><div class="id-card-back-title">IDENTIFICATION DETAILS</div><div class="id-card-back-layout"><div class="id-card-back-details"><b>ID Number:</b> <span id="idCardBackNumber">CKS-2026-0001</span><br><b>Date of birth:</b> <span id="idCardPreviewDob">—</span><br><b>Joining:</b> <span id="idCardPreviewJoinDate">—</span><br><b>Issued:</b> <span id="idCardPreviewIssueDate">—</span><br><b>Valid until:</b> <span id="idCardPreviewValidUntil">—</span><br><b>Additional:</b> <span id="idCardPreviewExtra">—</span><div class="id-card-back-note">If found, please return this card to ChessKidoo Academy.</div></div><div id="idCardQr" class="id-card-qr"><span class="id-card-qr-fallback">QR preview loads when connected</span></div></div></div>
+                  <div class="id-card-back-footer"><span>chesskidoo37@gmail.com</span><span>www.chesskidoo.com</span></div>
+                </article>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </section>
 
   </main>
 
@@ -3812,6 +4069,7 @@
     window.addEventListener('afterprint', () => {
       document.body.removeAttribute('data-print-mode');
       document.getElementById('matrixPrintOrientation')?.remove();
+      document.getElementById('credentialPrintPage')?.remove();
     });
 
     function downloadBlobCSV(csv, filename) {
@@ -3824,6 +4082,394 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    }
+
+    const CREDENTIALS_STORAGE_KEY = 'chesskidoo_credentials_v1';
+    const ID_CARD_RECORDS_STORAGE_KEY = 'chesskidoo_id_records_v2';
+    let credentialPhotoData = '';
+    let idCardPhotoData = '';
+    let idCardType = 'student';
+    let idCardRecords = [];
+
+    function switchCredentialTool(tool) {
+      const showCertificate = tool !== 'idcard';
+      document.getElementById('certificateToolPane').classList.toggle('hidden', !showCertificate);
+      document.getElementById('idCardToolPane').classList.toggle('hidden', showCertificate);
+      const certificateTab = document.getElementById('credentialTabCertificate');
+      const idCardTab = document.getElementById('credentialTabIdCard');
+      certificateTab.setAttribute('aria-selected', String(showCertificate));
+      idCardTab.setAttribute('aria-selected', String(!showCertificate));
+      certificateTab.className = showCertificate
+        ? 'min-w-0 rounded-md border border-sky-300 bg-sky-700 px-3 py-2 text-center text-xs font-bold leading-tight text-white sm:text-sm'
+        : 'min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-center text-xs font-bold leading-tight text-slate-700 hover:bg-slate-50 sm:text-sm';
+      idCardTab.className = !showCertificate
+        ? 'min-w-0 rounded-md border border-sky-300 bg-sky-700 px-3 py-2 text-center text-xs font-bold leading-tight text-white sm:text-sm'
+        : 'min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-center text-xs font-bold leading-tight text-slate-700 hover:bg-slate-50 sm:text-sm';
+    }
+
+    function credentialField(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function formatCredentialDate(value) {
+      if (!value) return '—';
+      return new Date(`${value}T00:00:00`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function saveCredentialDraft() {
+      try {
+        const values = {};
+        document.querySelectorAll('#page-credentials input:not([type="file"]), #page-credentials select').forEach(field => {
+          values[field.id] = field.value;
+        });
+        localStorage.setItem(CREDENTIALS_STORAGE_KEY, JSON.stringify({ values, photo: credentialPhotoData, idCardPhoto: idCardPhotoData, idCardType }));
+      } catch (error) {
+        // Keep editing available when browser storage is full or disabled.
+      }
+    }
+
+    function updateCertificatePreview() {
+      const value = credentialField;
+      const text = (id, content) => { document.getElementById(id).textContent = content; };
+      const name = value('certName') || 'Student Name';
+      const coach = value('certCoach') || 'Coach';
+      text('certPreviewType', `OF ${value('certType') || 'COURSE COMPLETION'}`);
+      text('certPreviewName', name);
+      text('certPreviewCourse', value('certCourse') || 'CHESS DEVELOPMENT PROGRAM');
+      text('certPreviewFrom', `FROM: ${value('certFrom').toUpperCase()}`);
+      text('certPreviewTo', `TO: ${value('certTo').toUpperCase()}`);
+      text('certDetailName', name);
+      text('certDetailAge', value('certAge') || '—');
+      text('certDetailLevel', value('certTo'));
+      text('certDetailRank', value('certRank') || '—');
+      text('certDetailCoach', coach);
+      text('certDetailGrade', value('certGrade'));
+      text('certDetailScore', value('certScore') ? `${value('certScore')}%` : '—');
+      text('certDetailDate', formatCredentialDate(value('certDate')));
+      text('certDetailNumber', value('certNumber'));
+      text('certPreviewCoach', coach);
+      text('certSignCoach', coach);
+      renderCertificateQr(value('certQrUrl') || 'https://www.chesskidoo.com');
+      saveCredentialDraft();
+    }
+
+    function renderCertificateQr(url) {
+      const host = document.getElementById('certificateQr');
+      if (!host) return;
+      host.replaceChildren();
+      let destination;
+      try { destination = new URL(url); }
+      catch (error) { destination = null; }
+      if (destination && /^https?:$/.test(destination.protocol) && window.QRCode) {
+        new QRCode(host, { text: destination.href, width: 90, height: 90, colorDark: '#0c192c', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+        return;
+      }
+      const fallback = document.createElement('span');
+      fallback.className = 'certificate-qr-fallback';
+      fallback.textContent = destination ? 'QR library unavailable' : 'Enter a valid website URL';
+      host.appendChild(fallback);
+    }
+
+    function refreshCertificatePreview() {
+      updateCertificatePreview();
+      document.getElementById('certificateStatus').textContent = 'Certificate preview updated.';
+    }
+
+    function updateIdCardPreview() {
+      const value = credentialField;
+      const text = (id, content) => { document.getElementById(id).textContent = content || '—'; };
+      const name = value('idCardName') || 'Full name';
+      const number = value('idCardNumber') || '—';
+      const role = value('idCardRole') || '—';
+      const department = value('idCardDepartment') || '—';
+      const phone = value('idCardPhone') || '—';
+      const country = value('idCardCountry') || '—';
+      const qrUrl = value('idCardQrUrl') || 'https://www.chesskidoo.com';
+      text('idCardPreviewName', name);
+      text('idCardPreviewRole', `${role} · ${idCardType.toUpperCase()}`);
+      text('idCardPreviewType', `${idCardType.toUpperCase()} ID CARD`);
+      text('idCardPreviewNumber', number);
+      text('idCardBackNumber', number);
+      text('idCardPreviewDepartment', department);
+      text('idCardPreviewPhone', phone);
+      text('idCardPreviewCountry', country);
+      text('idCardPreviewDob', formatCredentialDate(value('idCardDob')));
+      text('idCardPreviewJoinDate', formatCredentialDate(value('idCardJoinDate')));
+      text('idCardPreviewIssueDate', formatCredentialDate(value('idCardIssueDate')));
+      text('idCardPreviewValidUntil', formatCredentialDate(value('idCardValidUntil')));
+      text('idCardPreviewExtra', value('idCardExtra'));
+      const photo = document.getElementById('idCardPreviewPhoto');
+      const photoFallback = document.getElementById('idCardPhotoFallback');
+      if (idCardPhotoData.startsWith('data:image/')) {
+        photo.src = idCardPhotoData;
+        photo.classList.remove('hidden');
+        photoFallback.classList.add('hidden');
+      } else {
+        photo.removeAttribute('src');
+        photo.classList.add('hidden');
+        photoFallback.classList.remove('hidden');
+      }
+      renderIdCardQr(qrUrl);
+      saveCredentialDraft();
+    }
+
+    function renderIdCardQr(url) {
+      const host = document.getElementById('idCardQr');
+      host.replaceChildren();
+      if (window.QRCode && /^https?:\/\//i.test(url)) {
+        new QRCode(host, { text: url, width: 76, height: 76, colorDark: '#06251a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+        return;
+      }
+      const fallback = document.createElement('span');
+      fallback.className = 'id-card-qr-fallback';
+      fallback.textContent = window.QRCode ? 'Enter a valid website URL' : 'QR library unavailable';
+      host.appendChild(fallback);
+    }
+
+    function setIdCardType(type, generateNewNumber = true) {
+      idCardType = type === 'employee' ? 'employee' : 'student';
+      const studentTab = document.getElementById('idStudentTab');
+      const employeeTab = document.getElementById('idEmployeeTab');
+      const isStudent = idCardType === 'student';
+      studentTab.setAttribute('aria-selected', String(isStudent));
+      employeeTab.setAttribute('aria-selected', String(!isStudent));
+      studentTab.className = isStudent ? 'rounded-md bg-emerald-700 px-3 py-2 text-xs font-extrabold text-white' : 'rounded-md px-3 py-2 text-xs font-extrabold text-emerald-900';
+      employeeTab.className = !isStudent ? 'rounded-md bg-emerald-700 px-3 py-2 text-xs font-extrabold text-white' : 'rounded-md px-3 py-2 text-xs font-extrabold text-emerald-900';
+      document.getElementById('idRoleLabel').textContent = isStudent ? 'Chess level' : 'Designation';
+      document.getElementById('idDepartmentLabel').textContent = isStudent ? 'Batch' : 'Department';
+      const role = document.getElementById('idCardRole');
+      role.innerHTML = isStudent
+        ? '<option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Expert</option>'
+        : '<option>Head Coach</option><option>Coach</option><option>Admin</option><option>HR</option><option>Marketing</option><option>Management</option><option>Operations</option><option>Other</option>';
+      if (generateNewNumber) generateCredentialNumber('idcard');
+      updateIdCardPreview();
+    }
+
+    function getIdCardNumber(type = idCardType) {
+      const prefix = type === 'student' ? 'CKS' : 'CKE';
+      const year = new Date().getFullYear();
+      const existing = idCardRecords
+        .map(record => String(record.id || '').match(new RegExp(`^${prefix}-${year}-(\\d+)$`)))
+        .filter(Boolean)
+        .reduce((max, match) => Math.max(max, Number(match[1])), 0);
+      const counterKey = `chesskidoo_${prefix.toLowerCase()}_counter_${year}`;
+      const counter = Math.max(Number(localStorage.getItem(counterKey)) || 0, existing) + 1;
+      localStorage.setItem(counterKey, String(counter));
+      return `${prefix}-${year}-${String(counter).padStart(4, '0')}`;
+    }
+
+    function readIdCardData() {
+      const name = credentialField('idCardName');
+      if (!name) {
+        alert('Please enter the full name.');
+        document.getElementById('idCardName').focus();
+        return null;
+      }
+      const qrUrl = credentialField('idCardQrUrl') || 'https://www.chesskidoo.com';
+      try { new URL(qrUrl); }
+      catch (error) {
+        alert('Please enter a valid QR destination URL.');
+        document.getElementById('idCardQrUrl').focus();
+        return null;
+      }
+      if (!/^https?:$/.test(new URL(qrUrl).protocol)) {
+        alert('QR destination must use http or https.');
+        document.getElementById('idCardQrUrl').focus();
+        return null;
+      }
+      const data = {};
+      document.querySelectorAll('#idCardToolPane input:not([type="file"]), #idCardToolPane select').forEach(field => {
+        data[field.id] = field.value;
+      });
+      if (!data.idCardNumber) data.idCardNumber = getIdCardNumber();
+      data.type = idCardType;
+      data.photo = idCardPhotoData;
+      data.id = data.idCardNumber;
+      return data;
+    }
+
+    function persistIdCardRecords() {
+      try { localStorage.setItem(ID_CARD_RECORDS_STORAGE_KEY, JSON.stringify(idCardRecords)); }
+      catch (error) { alert('Could not save this record. The photo may be too large for browser storage.'); }
+    }
+
+    function saveIdCardRecord() {
+      const record = readIdCardData();
+      if (!record) return;
+      const index = idCardRecords.findIndex(item => item.id === record.id);
+      if (index >= 0) idCardRecords[index] = record;
+      else idCardRecords.push(record);
+      persistIdCardRecords();
+      renderIdCardRecords();
+      updateIdCardPreview();
+      document.getElementById('idCardStatus').textContent = 'Saved in this browser.';
+    }
+
+    function renderIdCardRecords() {
+      const host = document.getElementById('idCardRecords');
+      if (!idCardRecords.length) {
+        host.textContent = 'No saved records yet.';
+        return;
+      }
+      host.innerHTML = idCardRecords.map((record, index) => `
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 py-2">
+          <span class="min-w-0"><strong class="block truncate text-slate-800">${escapeHTML(record.idCardName)}</strong><span class="text-slate-500">${escapeHTML(record.id)} · ${record.type === 'student' ? 'Student' : 'Employee'}</span></span>
+          <span class="flex shrink-0 gap-1"><button type="button" onclick="loadIdCardRecord(${index})" class="rounded bg-emerald-50 px-2 py-1 font-bold text-emerald-800">Open</button><button type="button" onclick="deleteIdCardRecord(${index})" class="rounded bg-rose-50 px-2 py-1 font-bold text-rose-800">Delete</button></span>
+        </div>`).join('');
+    }
+
+    function loadIdCardRecord(index) {
+      const record = idCardRecords[index];
+      if (!record) return;
+      idCardType = record.type === 'employee' ? 'employee' : 'student';
+      const role = document.getElementById('idCardRole');
+      if (idCardType === 'employee') role.innerHTML = '<option>Head Coach</option><option>Coach</option><option>Admin</option><option>HR</option><option>Marketing</option><option>Management</option><option>Operations</option><option>Other</option>';
+      else role.innerHTML = '<option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Expert</option>';
+      Object.entries(record).forEach(([id, value]) => {
+        const field = document.getElementById(id);
+        if (field && field.type !== 'file' && id !== 'type' && id !== 'id') field.value = value;
+      });
+      idCardPhotoData = typeof record.photo === 'string' ? record.photo : '';
+      const isStudent = idCardType === 'student';
+      document.getElementById('idStudentTab').className = isStudent ? 'rounded-md bg-emerald-700 px-3 py-2 text-xs font-extrabold text-white' : 'rounded-md px-3 py-2 text-xs font-extrabold text-emerald-900';
+      document.getElementById('idEmployeeTab').className = !isStudent ? 'rounded-md bg-emerald-700 px-3 py-2 text-xs font-extrabold text-white' : 'rounded-md px-3 py-2 text-xs font-extrabold text-emerald-900';
+      document.getElementById('idStudentTab').setAttribute('aria-selected', String(isStudent));
+      document.getElementById('idEmployeeTab').setAttribute('aria-selected', String(!isStudent));
+      document.getElementById('idRoleLabel').textContent = isStudent ? 'Chess level' : 'Designation';
+      document.getElementById('idDepartmentLabel').textContent = isStudent ? 'Batch' : 'Department';
+      document.getElementById('idCardStatus').textContent = 'Loaded saved record.';
+      updateIdCardPreview();
+    }
+
+    function deleteIdCardRecord(index) {
+      const record = idCardRecords[index];
+      if (!record || !confirm(`Delete the saved ID record for ${record.idCardName}?`)) return;
+      idCardRecords.splice(index, 1);
+      persistIdCardRecords();
+      renderIdCardRecords();
+    }
+
+    function resetIdCardForm() {
+      document.querySelectorAll('#idCardToolPane input:not([type="file"])').forEach(field => { field.value = ''; });
+      document.getElementById('idCardCountry').value = 'India';
+      document.getElementById('idCardQrUrl').value = 'https://www.chesskidoo.com';
+      document.getElementById('idCardIssueDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('idCardPhoto').value = '';
+      idCardPhotoData = '';
+      generateCredentialNumber('idcard');
+      document.getElementById('idCardStatus').textContent = '';
+      updateIdCardPreview();
+    }
+
+    function handleIdCardPhotoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) {
+        idCardPhotoData = '';
+        updateIdCardPreview();
+        return;
+      }
+      if (!file.type.startsWith('image/')) {
+        alert('Choose a PNG, JPG, or WebP image.');
+        event.target.value = '';
+        return;
+      }
+      if (file.size > 4 * 1024 * 1024) {
+        alert('Choose a photo under 4 MB.');
+        event.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const image = new Image();
+        image.onload = () => {
+          const scale = Math.min(1, 600 / Math.max(image.naturalWidth, image.naturalHeight));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+          canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+          idCardPhotoData = canvas.toDataURL('image/jpeg', 0.78);
+          updateIdCardPreview();
+        };
+        image.onerror = () => alert('This image could not be opened. Please choose another photo.');
+        image.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function generateCredentialNumber(type) {
+      const isCertificate = type === 'certificate';
+      if (!isCertificate) {
+        document.getElementById('idCardNumber').value = getIdCardNumber();
+        updateIdCardPreview();
+        return;
+      }
+      const input = document.getElementById('certNumber');
+      const dateValue = credentialField('certDate');
+      const year = dateValue ? new Date(`${dateValue}T00:00:00`).getFullYear() : new Date().getFullYear();
+      const counterKey = isCertificate ? `ckda_certificate_counter_${year}` : 'ckda_student_id_counter';
+      const counter = (Number(localStorage.getItem(counterKey)) || 0) + 1;
+      localStorage.setItem(counterKey, String(counter));
+      input.value = `CKDA-${year}-${String(counter).padStart(5, '0')}`;
+      updateCertificatePreview();
+    }
+
+    function printCredential(type) {
+      switchAppPage('credentials');
+      switchCredentialTool(type);
+      document.body.setAttribute('data-print-mode', type);
+      document.getElementById('credentialPrintPage')?.remove();
+      const pageRule = document.createElement('style');
+      pageRule.id = 'credentialPrintPage';
+      pageRule.textContent = type === 'idcard'
+        ? '@page { size: A4 portrait; margin: 12mm; }'
+        : '@page { size: A4 landscape; margin: 0; }';
+      document.head.appendChild(pageRule);
+      window.onafterprint = () => {
+        document.body.removeAttribute('data-print-mode');
+        document.getElementById('credentialPrintPage')?.remove();
+        window.onafterprint = null;
+      };
+      setTimeout(() => window.print(), 250);
+    }
+
+    function initializeCredentialTools() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(CREDENTIALS_STORAGE_KEY) || '{}'); }
+      catch (error) { saved = {}; }
+      try {
+        const records = JSON.parse(localStorage.getItem(ID_CARD_RECORDS_STORAGE_KEY) || '[]');
+        idCardRecords = Array.isArray(records) ? records : [];
+      } catch (error) { idCardRecords = []; }
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const nextYear = new Date(now.getFullYear() + 1, now.getMonth(), now.getDate());
+      const validThrough = `${nextYear.getFullYear()}-${String(nextYear.getMonth() + 1).padStart(2, '0')}-${String(nextYear.getDate()).padStart(2, '0')}`;
+      if (!saved.values?.certDate) document.getElementById('certDate').value = today;
+      if (!saved.values?.certQrUrl) document.getElementById('certQrUrl').value = 'https://www.chesskidoo.com';
+      if (!saved.values?.idCardIssueDate) document.getElementById('idCardIssueDate').value = today;
+      if (!saved.values?.idCardValidUntil) document.getElementById('idCardValidUntil').value = validThrough;
+      idCardType = saved.idCardType === 'employee' ? 'employee' : 'student';
+      setIdCardType(idCardType, false);
+      Object.entries(saved.values || {}).forEach(([id, value]) => {
+        const field = document.getElementById(id);
+        if (field && field.type !== 'file') field.value = value;
+      });
+      credentialPhotoData = typeof saved.photo === 'string' ? saved.photo : '';
+      idCardPhotoData = typeof saved.idCardPhoto === 'string' ? saved.idCardPhoto : '';
+      if (!credentialField('certNumber')) generateCredentialNumber('certificate');
+      if (!credentialField('idCardNumber')) generateCredentialNumber('idcard');
+      document.querySelectorAll('#certificateToolPane input, #certificateToolPane select').forEach(field => {
+        field.addEventListener('input', updateCertificatePreview);
+        field.addEventListener('change', updateCertificatePreview);
+      });
+      document.querySelectorAll('#idCardToolPane input:not([type="file"]), #idCardToolPane select').forEach(field => {
+        field.addEventListener('input', updateIdCardPreview);
+        field.addEventListener('change', updateIdCardPreview);
+      });
+      document.getElementById('idCardPhoto').addEventListener('change', handleIdCardPhotoUpload);
+      renderIdCardRecords();
+      updateCertificatePreview();
+      updateIdCardPreview();
     }
 
     const STORAGE_KEY = 'chesskidoo_payroll_schedule_v1';
@@ -3913,6 +4559,7 @@
       renderMonthlySchedule();
       setSignatureDates();
       renderPayrollUI();
+      initializeCredentialTools();
       startISTClock();
       fetchISTTime();
       setInterval(fetchISTTime, 60000);
